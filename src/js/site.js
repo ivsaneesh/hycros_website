@@ -87,6 +87,7 @@
 
   /* cost calculator: the visitor's own figures, worked out in the page (hidden without JavaScript) */
   var calc = document.getElementById("calc");
+  var update = function () {};
   if (calc) {
     var field = function (id) {
       return document.getElementById(id);
@@ -96,24 +97,114 @@
     var rate = field("c-rate");
     var cost = field("c-cost");
     var time = field("c-time");
-    var currency = calc.getAttribute("data-currency") || "";
     var num = function (input) {
       var v = parseFloat(input.value);
       return isFinite(v) && v > 0 ? v : 0;
     };
-    var fmt = function (n) {
-      return Math.round(n).toLocaleString("en-IN");
-    };
-    var update = function () {
+    update = function () {
+      var cur = currency();
       var monthlyHours = (num(people) * num(hours) * 52) / 12;
-      cost.textContent = currency + fmt(monthlyHours * num(rate));
+      var whole = function (n) {
+        return Math.round(n).toLocaleString(cur.locale);
+      };
+      try {
+        cost.textContent = new Intl.NumberFormat(cur.locale, {
+          style: "currency",
+          currency: cur.code,
+          maximumFractionDigits: 0,
+        }).format(monthlyHours * num(rate));
+      } catch (e) {
+        cost.textContent = cur.symbol + whole(monthlyHours * num(rate));
+      }
       time.textContent =
-        fmt(monthlyHours) + " working hours a month, about " + fmt(monthlyHours / 8) + " working days";
+        whole(monthlyHours) + " working hours a month, about " + whole(monthlyHours / 8) + " working days";
     };
     [people, hours, rate].forEach(function (input) {
       input.addEventListener("input", update);
     });
-    update();
     calc.hidden = false;
+  }
+
+  /* currency and billing period: prices are in the page once per currency and period; show the visitor's one */
+  var pickers = document.querySelectorAll(".curpick[data-default]");
+  var period = "monthly";
+  var STORE = "hycros-currency";
+  var options = {};
+  var fallback = "";
+  if (pickers.length) {
+    fallback = pickers[0].getAttribute("data-default");
+    Array.prototype.forEach.call(pickers[0].querySelectorAll("[data-pick]"), function (b) {
+      var code = b.getAttribute("data-pick");
+      options[code] = {
+        code: code,
+        symbol: b.getAttribute("data-symbol"),
+        locale: b.getAttribute("data-locale"),
+        rate: b.getAttribute("data-rate"),
+      };
+    });
+  }
+  var chosen = "";
+  // A visitor's earlier choice wins; otherwise their time zone decides, and everyone else gets the default.
+  var guess = function () {
+    try {
+      var saved = localStorage.getItem(STORE);
+      if (saved && options[saved]) return saved;
+    } catch (e) {}
+    try {
+      var zone = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+      if (/^Asia\/(Kolkata|Calcutta)$/.test(zone) && options.INR) return "INR";
+      if (/^Europe\/(London|Belfast|Jersey|Guernsey|Isle_of_Man)$/.test(zone) && options.GBP) return "GBP";
+    } catch (e) {}
+    return fallback;
+  };
+  function currency() {
+    return options[chosen] || options[fallback] || { code: "USD", symbol: "$", locale: "en-US", rate: "" };
+  }
+  var apply = function (code) {
+    var before = currency();
+    chosen = code;
+    var cur = currency();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-price-cur], [data-period]"), function (el) {
+      var c = el.getAttribute("data-price-cur");
+      var p = el.getAttribute("data-period");
+      el.hidden = (c !== null && c !== cur.code) || (p !== null && p !== period);
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-period-pick]"), function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-period-pick") === period));
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-cur-symbol]"), function (el) {
+      el.textContent = cur.symbol;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-pick]"), function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-pick") === cur.code));
+    });
+    // Swap the example hourly rate too, unless the visitor typed their own.
+    if (rate && rate.value === before.rate) rate.value = cur.rate;
+    update();
+  };
+  if (pickers.length) {
+    Array.prototype.forEach.call(pickers, function (picker) {
+      picker.hidden = false;
+      picker.addEventListener("click", function (e) {
+        var b = e.target.closest("[data-pick]");
+        if (!b) return;
+        var code = b.getAttribute("data-pick");
+        try {
+          localStorage.setItem(STORE, code);
+        } catch (err) {}
+        apply(code);
+      });
+    });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-period-pick]"), function (b) {
+      b.parentNode.hidden = false;
+      b.addEventListener("click", function () {
+        period = b.getAttribute("data-period-pick");
+        apply(chosen);
+      });
+    });
+    chosen = fallback;
+    apply(guess());
+  } else {
+    update();
   }
 })();

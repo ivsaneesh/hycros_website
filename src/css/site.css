@@ -1,40 +1,49 @@
-/* HYCROS marketing site. Solid ultramarine hero carries the boldness; everything else stays calm white and grey, like the product ("Still"). */
+/* HYCROS marketing site. Solid indigo hero carries the boldness; everything else stays calm white and ink-tinted grey, like the product ("Still"). */
 :root {
+  /* Brand palette, taken from the logo. These never change with the theme. */
+  --indigo: #4145d8;
+  --indigo-dark: #3438c4;
+  --ink: #14163a;
+  --amber: #f59e0b; /* the logo dots and small accents only; never text on white */
+  --periwinkle: #b9bcff;
+
   --bg: #ffffff;
   --surface: #ffffff;
-  --soft: #f6f7fa;
-  --border: #e2e5ea;
-  --border2: #cdd2da;
-  --text: #1e201d;
-  --muted: #5c6058;
-  --accent: #4145d8;
+  --soft: #f5f6fb;
+  --border: #e3e4ee;
+  --border2: #cbcde0;
+  --text: var(--ink);
+  --muted: #585b75;
+  --accent: var(--indigo);
+  --accent-hover: var(--indigo-dark);
   --accent-ink: #ffffff;
   --accent-soft: #ececfb;
-  --hero: #3a3ed0;
+  --hero: var(--indigo);
   --hero-ink: #ffffff;
   --hero-mute: rgba(255, 255, 255, 0.8);
   --hero-line: rgba(255, 255, 255, 0.16);
   --ok: #18794e;
   --warn: #946200;
   --bad: #b42318;
-  --shadow: 0 1px 2px rgba(20, 22, 60, 0.06), 0 18px 50px rgba(20, 22, 60, 0.16);
+  --shadow: 0 1px 2px rgba(20, 22, 58, 0.06), 0 18px 50px rgba(20, 22, 58, 0.16);
   --display: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #12141a;
-    --surface: #1b1e26;
-    --soft: #20242d;
-    --border: #2c313b;
-    --border2: #3a404c;
-    --text: #e6e9ee;
-    --muted: #9ba2ae;
+    --bg: #0f1129;
+    --surface: #171a38;
+    --soft: #1d2042;
+    --border: #2a2e52;
+    --border2: #3a3f68;
+    --text: #e8e9f5;
+    --muted: #a3a6c4;
     --accent: #9496f2;
-    --accent-ink: #12141a;
-    --accent-soft: #2a2c4c;
-    --hero: #23267f;
+    --accent-hover: var(--periwinkle);
+    --accent-ink: #0f1129;
+    --accent-soft: #262a5c;
+    --hero: #2b2f9e;
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 18px 50px rgba(0, 0, 0, 0.5);
     --ok: #6fcf9f;
     --warn: #e0b25a;
@@ -161,6 +170,10 @@ p {
   border-color: var(--accent);
   color: var(--accent-ink);
 }
+.btn.primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
 .btn.lg {
   min-height: 54px;
   padding: 0 28px;
@@ -173,7 +186,7 @@ p {
 .btn.white {
   background: #fff;
   border-color: #fff;
-  color: #2d30b8;
+  color: var(--indigo-dark);
 }
 .btn.ghost {
   background: transparent;
@@ -1098,6 +1111,80 @@ mark.todo {
 .price .tbd {
   font-size: 22px;
   letter-spacing: -0.01em;
+}
+[data-price-cur][hidden],
+[data-period][hidden] {
+  display: none;
+}
+
+/* the offer after the trial, above the plan cards */
+.offer {
+  margin: 24px 0 0;
+  padding: 14px 18px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--border));
+  border-radius: 12px;
+  background: var(--accent-soft);
+  font-size: 15px;
+  max-width: 72ch;
+}
+.offer b {
+  color: var(--accent);
+}
+.pagehead + .band .offer {
+  margin: 0 0 24px;
+}
+
+/* currency switcher */
+/* Monthly / Yearly and currency, side by side above the plan cards */
+.pricectl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+.pagehead + .band .pricectl {
+  margin: 0 0 24px;
+}
+.curpick {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+}
+.curpick[hidden] {
+  display: none;
+}
+.curpick.calc-pick {
+  margin: 0;
+  justify-self: start;
+}
+.curpick button {
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: 600 14px var(--font);
+  cursor: pointer;
+}
+.curpick button:hover {
+  color: var(--text);
+}
+.curpick .save {
+  font-size: 12px;
+  color: var(--ok);
+}
+.curpick button[aria-pressed="true"] .save {
+  color: inherit;
+  opacity: 0.85;
+}
+.curpick button[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
 }
 
 /* numbers under the hero */

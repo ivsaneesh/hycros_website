@@ -12,10 +12,10 @@ node build.mjs --serve    # build and serve on http://localhost:4300
 
 | Path                | What                                                                                          |
 | ------------------- | --------------------------------------------------------------------------------------------- |
-| `site.config.json`  | Domains, sign-up link, contact email, prices, `annualDiscountPercent` and the `legal` details. A `null` price shows "Announced at launch" |
+| `site.config.json`  | Domains, sign-up link, contact email, prices per currency (`currencies`, `defaultCurrency`), `annualDiscountPercent`, `afterTrialOffer` (free people and months after the trial; `null` removes it from every page) and the `legal` details. A `null` price shows "Announced at launch" |
 | `src/pages/*.html`  | One file per page. The first line is a comment with `title`, `description`, `path`, `noindex` |
 | `src/partials/`     | Shared header and footer                                                                      |
-| `src/css`, `src/js` | Styles and the small script (menu, tour tabs, screenshot fallback)                            |
+| `src/css`, `src/js` | Styles and the small script (menu, tour tabs, screenshot fallback); `screens.*` animate the product screens |
 | `src/public/`       | Copied as is: favicon, `og.svg`. Screenshots go in `src/public/shots/`                        |
 | `dist/`             | The build output (not in git). Serve it from nginx at the marketing domain                    |
 
@@ -39,6 +39,15 @@ that file and run in the product repository; the seed is `server/scripts/seed-de
 Pages expect these files in `src/public/shots/` (WebP, 1440x900): `dashboard`, `tasks`, `boards`, `leads`, `timesheet`,
 `people`, `reports`. A missing file shows a marked "Product screenshot goes here" box, so the site never shows a broken image.
 Capture them from a demo company, never from real customer data.
+
+### Animated screens
+
+On the home page each screenshot is played as a short animated scene: a live copy of that screen drawn in HTML and CSS
+(`src/js/screens.js`, `src/css/screens.css`), turned on by `data-screen="<name>"` on the `<figure class="shot">`. The pages that use it
+load those two files on their own. Each scene repeats the demo data in the screenshot and plays a short story, such as pressing
+Resume, dragging a card or approving leave. It plays only while it is on screen, and the frame bar has a pause button. The screenshot
+stays in the figure: visitors without JavaScript, or with reduce motion turned on, see the screenshot, and screen readers read its alt text.
+When the product's look or the demo data changes, update the matching scene in `screens.js` as well as the screenshot.
 
 ## Before launch
 

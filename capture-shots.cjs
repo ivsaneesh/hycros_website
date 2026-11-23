@@ -30,7 +30,7 @@ const only = process.argv[2];
 fs.mkdirSync(OUT, { recursive: true });
 
 const quiet = `#wellnessIndicatorWrap,#appStartPageTour,#wellnessOnboardingModal,.modal-backdrop,.app-toast-stack,.navi-companion{display:none!important}*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}`;
-const mark = `<svg xmlns="http://www.w3.org/2000/svg" width="150" height="36" viewBox="0 0 150 36"><rect width="36" height="36" rx="10" fill="#4145D8"/><path d="M10 9v18M26 9v18M10 18h16" stroke="#fff" stroke-width="3.8" stroke-linecap="round" fill="none"/><text x="46" y="26" font-family="Arial,sans-serif" font-weight="800" font-size="22" fill="#1E201D">HYCROS</text></svg>`;
+const mark = `<svg xmlns="http://www.w3.org/2000/svg" width="150" height="36" viewBox="0 0 150 36"><g transform="scale(.3)"><path d="M100 14H42L16 40V80L42 106H100" stroke="#14163A" stroke-width="11" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="100" cy="14" r="9" fill="#F59E0B"/><circle cx="100" cy="106" r="9" fill="#F59E0B"/><path d="M52 36V84M86 36V84M52 60H86" stroke="#4145D8" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g><text x="46" y="26" font-family="Arial,sans-serif" font-weight="800" font-size="22" fill="#1E201D">HYCROS</text></svg>`;
 
 (async () => {
   const browser = await chromium.launch();

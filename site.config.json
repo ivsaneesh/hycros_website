@@ -4,11 +4,40 @@
   "signupUrl": "https://signup.hycros.com/signup",
   "contactEmail": "",
   "prices": {
-    "starter": null,
-    "pro": null
+    "starter": {
+      "USD": 2,
+      "GBP": 1.5,
+      "INR": 149
+    },
+    "pro": {
+      "USD": 4,
+      "GBP": 3,
+      "INR": 299
+    }
   },
-  "currency": "₹",
-  "annualDiscountPercent": null,
+  "currencies": {
+    "USD": {
+      "label": "US dollar",
+      "locale": "en-US",
+      "hourlyRate": 35
+    },
+    "GBP": {
+      "label": "UK pound",
+      "locale": "en-GB",
+      "hourlyRate": 25
+    },
+    "INR": {
+      "label": "Indian rupee",
+      "locale": "en-IN",
+      "hourlyRate": 500
+    }
+  },
+  "defaultCurrency": "USD",
+  "annualDiscountPercent": 15,
+  "afterTrialOffer": {
+    "freePeople": 5,
+    "freeMonths": 2
+  },
   "legal": {
     "legalName": "",
     "registeredAddress": "",

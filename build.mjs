@@ -25,22 +25,88 @@ const src = join(root, "src");
 const dist = join(root, "dist");
 const config = JSON.parse(readFileSync(join(root, "site.config.json"), "utf8"));
 
-const price = (value) =>
-  typeof value === "number"
-    ? `${config.currency}${value}`
-    : `<span class="tbd">Announced at launch</span>`;
 const escape = (s) =>
   String(s).replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+// Currencies: every price is written into the page once per currency, and site.js shows the visitor's one
+// (picked from their time zone, or the one they chose). Without JavaScript the default currency shows.
+const currencies = Object.entries(config.currencies);
+const defaultCurrency = config.defaultCurrency;
+if (!config.currencies[defaultCurrency])
+  throw new Error(`defaultCurrency "${defaultCurrency}" is not one of the currencies in site.config.json.`);
+const money = (code, value) =>
+  new Intl.NumberFormat(config.currencies[code].locale, {
+    style: "currency",
+    currency: code,
+    maximumFractionDigits: Number.isInteger(value) ? 0 : 2,
+  }).format(value);
+const symbol = (code) =>
+  new Intl.NumberFormat(config.currencies[code].locale, { style: "currency", currency: code })
+    .formatToParts(0)
+    .find((p) => p.type === "currency").value;
+const TBD = `<span class="tbd">Announced at launch</span>`;
+const hasPrice = (plan) => currencies.some(([code]) => typeof config.prices[plan]?.[code] === "number");
+const anyPrice = Object.keys(config.prices).some(hasPrice);
+// Yearly billing: the monthly price less annualDiscountPercent, shown per month. Rupees round to the whole rupee,
+// other currencies to the cent. With no discount set there is no yearly price and no Monthly / Yearly switch.
+const discount = typeof config.annualDiscountPercent === "number" ? config.annualDiscountPercent : null;
+const periods = discount === null ? ["monthly"] : ["monthly", "yearly"];
+const yearly = (code, value) => {
+  const v = value * (1 - discount / 100);
+  // toFixed on the rounded string avoids 1.275 coming out as 1.27 from floating point.
+  return code === "INR" ? Math.round(v) : Number(Math.round(Number(v.toFixed(6) + "e2")) + "e-2");
+};
+// One span per currency and billing period; only the default currency, monthly, is visible until site.js runs.
+const price = (plan) =>
+  hasPrice(plan)
+    ? currencies
+        .flatMap(([code]) =>
+          periods.map((period) => {
+            const value = config.prices[plan][code];
+            const shown =
+              typeof value !== "number" ? TBD : money(code, period === "yearly" ? yearly(code, value) : value);
+            const visible = code === defaultCurrency && period === "monthly";
+            return `<span data-price-cur="${code}" data-period="${period}"${visible ? "" : " hidden"}>${shown}</span>`;
+          })
+        )
+        .join("")
+    : TBD;
+// The Monthly / Yearly switch, next to the currency switcher. Hidden until site.js runs.
+const periodPicker = () =>
+  discount === null
+    ? ""
+    : `<div class="curpick" role="group" aria-label="Billing period" hidden><button type="button" data-period-pick="monthly" aria-pressed="true">Monthly</button><button type="button" data-period-pick="yearly" aria-pressed="false">Yearly <span class="save">-${discount}%</span></button></div>`;
+// The currency switcher. Hidden until site.js runs, since it needs JavaScript to work.
+const picker = (extraClass = "") =>
+  `<div class="curpick${extraClass}" role="group" aria-label="Currency" data-default="${defaultCurrency}" hidden>${currencies
+    .map(
+      ([code, c]) =>
+        `<button type="button" data-pick="${code}" data-symbol="${escape(symbol(code))}" data-locale="${escape(
+          c.locale
+        )}" data-rate="${c.hourlyRate}" aria-pressed="${code === defaultCurrency}" title="${escape(
+          c.label
+        )}">${escape(symbol(code))} ${code}</button>`
+    )
+    .join("")}</div>`;
 const tokens = {
   SITE_URL: config.siteUrl.replace(/\/$/, ""),
   APP_URL: config.appUrl.replace(/\/$/, ""),
   APP_HOST: new URL(config.appUrl).host,
   SIGNUP_URL: config.signupUrl,
   CONTACT_EMAIL: config.contactEmail,
-  CURRENCY: config.currency,
-  PRICE_STARTER: price(config.prices.starter),
-  PRICE_PRO: price(config.prices.pro),
-  PRICE_NOTE: "per person, per month",
+  // The default currency's symbol; site.js swaps every [data-cur-symbol] for the visitor's currency.
+  CURRENCY: `<span data-cur-symbol>${escape(symbol(defaultCurrency))}</span>`,
+  CURRENCY_RATE: String(config.currencies[defaultCurrency].hourlyRate),
+  // Over the plan cards only once a price is set; a switcher over "Announced at launch" would do nothing.
+  CURRENCY_PICKER: anyPrice ? `<div class="pricectl">${periodPicker()}${picker()}</div>` : "",
+  // The cost calculator always gets one, since its figures are in money.
+  CALC_CURRENCY_PICKER: picker(" calc-pick"),
+  PRICE_STARTER: price("starter"),
+  PRICE_PRO: price("pro"),
+  PRICE_NOTE:
+    discount === null
+      ? "per person, per month"
+      : `<span data-period="monthly">per person, per month</span><span data-period="yearly" hidden>per person, per month, billed yearly</span>`,
   YEAR: String(new Date().getFullYear()),
   // "Save 20% with yearly billing" once annualDiscountPercent is set.
   ANNUAL_NOTE:
@@ -48,6 +114,35 @@ const tokens = {
       ? `Save ${config.annualDiscountPercent}% with yearly billing`
       : "Save with yearly billing",
 };
+// The offer after the trial: the first N people are free for M months on Starter or Pro. Set "afterTrialOffer"
+// to null in site.config.json to take it off every page; each token below is then empty.
+const offer = config.afterTrialOffer;
+const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
+if (offer) {
+  const people = plural(offer.freePeople, "person").replace("persons", "people");
+  const months = plural(offer.freeMonths, "month");
+  const first = offer.freePeople === 1 ? "your first person is" : `your first ${people} are`;
+  tokens.OFFER_SHORT = `${people} free for ${months} after the trial`;
+  // A sentence that follows another one, so it starts with a space.
+  tokens.OFFER_LINE = ` After the trial, ${first} free for ${months}.`;
+  tokens.OFFER_ASSURE = `<li>${tokens.OFFER_SHORT}</li>`;
+  // The footer strip: "7-day free trial · 5 people free for 2 months after the trial · No card needed".
+  tokens.OFFER_FOOTER = ` · ${tokens.OFFER_SHORT}`;
+  tokens.OFFER_BANNER = `<p class="offer"><b>${
+    offer.freePeople === 1 ? "Your first person" : `Your first ${people}`
+  } free for ${months}.</b> Choose Starter or Pro when your trial ends and you pay nothing for ${
+    offer.freePeople === 1 ? "them" : "those " + people
+  } for ${months}, only for anyone beyond ${offer.freePeople}.</p>`;
+  tokens.OFFER_FAQ = `<details>
+      <summary>Is anything free after the trial?</summary>
+      <p>
+        Yes. When you choose Starter or Pro after your trial, ${first} free for your first
+        ${months}. You pay only for anyone beyond ${offer.freePeople}. After ${months}, every person is
+        charged at the plan's normal price.
+      </p>
+    </details>`;
+} else for (const t of ["OFFER_SHORT", "OFFER_LINE", "OFFER_ASSURE", "OFFER_FOOTER", "OFFER_BANNER", "OFFER_FAQ"]) tokens[t] = "";
+
 // Legal pages: an empty setting shows a highlighted placeholder, and the build lists what is left to fill in.
 const todo = (label) => `<mark class="todo">${label}</mark>`;
 // site.config.json "legal": [setting, token, placeholder shown while it is empty].
@@ -69,9 +164,11 @@ tokens.CONTACT_EMAIL_LINK = config.contactEmail
 // Settings that must be filled in before launch. The build still runs, but says what is missing.
 const warnings = [];
 if (!config.contactEmail) warnings.push("contactEmail is empty: the contact page shows no address or form.");
-for (const plan of ["starter", "pro"])
-  if (typeof config.prices[plan] !== "number")
-    warnings.push(`prices.${plan} is not set: the pricing shows "Announced at launch".`);
+for (const plan of ["starter", "pro"]) {
+  const missing = currencies.map(([code]) => code).filter((code) => typeof config.prices[plan]?.[code] !== "number");
+  if (missing.length)
+    warnings.push(`prices.${plan} has no ${missing.join(", ")} price: the pricing shows "Announced at launch" for it.`);
+}
 if (typeof config.annualDiscountPercent !== "number")
   warnings.push('annualDiscountPercent is not set: the site says "Save with yearly billing" without a figure.');
 
@@ -232,6 +329,8 @@ for (const file of readdirSync(join(src, "pages")).filter((f) => f.endsWith(".ht
           ],
         }).replace(/</g, "\\u003c")}</script>`
       : "";
+  // Pages with animated product screens (data-screen) also load their styles and script.
+  const animated = body.includes("data-screen=");
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -253,14 +352,15 @@ ${meta.noindex ? '<meta name="robots" content="noindex, follow">' : ""}
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="HYCROS: Every task, lead and hour. One place.">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#3A3ED0">
+<meta name="theme-color" content="#4145D8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="/css/site.css">
-${ld}
+${animated ? `<link rel="stylesheet" href="/css/screens.css">
+` : ""}${ld}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -270,7 +370,8 @@ ${body}
 </main>
 ${current(footer)}
 <script src="/js/site.js" defer></script>
-</body>
+${animated ? `<script src="/js/screens.js" defer></script>
+` : ""}</body>
 </html>
 `;
   const out = meta.path === "/" ? join(dist, "index.html") : join(dist, meta.path, "index.html");

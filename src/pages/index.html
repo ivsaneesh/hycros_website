@@ -20,7 +20,7 @@
       <div class="bar">
         <span></span><span></span><span></span><em>{{APP_HOST}} / dashboard</em>
       </div>
-      <figure class="shot">
+      <figure class="shot" data-screen="dashboard">
         <img
           src="/shots/dashboard.webp"
           data-name="Dashboard"
@@ -84,7 +84,7 @@
         <div class="bar">
           <span></span><span></span><span></span><em>{{APP_HOST}} / my-tasks</em>
         </div>
-        <figure class="shot">
+        <figure class="shot" data-screen="tasks">
           <img
             src="/shots/tasks.webp"
             data-name="My Tasks"
@@ -114,7 +114,7 @@
         <div class="bar">
           <span></span><span></span><span></span><em>{{APP_HOST}} / boards</em>
         </div>
-        <figure class="shot">
+        <figure class="shot" data-screen="boards">
           <img
             src="/shots/boards.webp"
             data-name="Board"
@@ -144,7 +144,7 @@
         <div class="bar">
           <span></span><span></span><span></span><em>{{APP_HOST}} / leads</em>
         </div>
-        <figure class="shot">
+        <figure class="shot" data-screen="leads">
           <img
             src="/shots/leads.webp"
             data-name="Leads"
@@ -174,7 +174,7 @@
         <div class="bar">
           <span></span><span></span><span></span><em>{{APP_HOST}} / timesheets</em>
         </div>
-        <figure class="shot">
+        <figure class="shot" data-screen="timesheet">
           <img
             src="/shots/timesheet.webp"
             data-name="Timesheets"
@@ -204,7 +204,7 @@
         <div class="bar">
           <span></span><span></span><span></span><em>{{APP_HOST}} / team-calendar</em>
         </div>
-        <figure class="shot">
+        <figure class="shot" data-screen="people">
           <img
             src="/shots/people.webp"
             data-name="Team calendar"
@@ -254,15 +254,16 @@
       </div>
     </div>
 
-    <div class="calc" id="calc" data-currency="{{CURRENCY}}" hidden>
+    <div class="calc" id="calc" hidden>
       <div class="calc-in">
         <h3>What does chasing status cost your team?</h3>
         <p class="muted small">
           Example figures. Change them to match your team; nothing you type leaves this page.
         </p>
+        {{CALC_CURRENCY_PICKER}}
         <label>People on the team<input type="number" id="c-people" min="1" max="5000" value="10" inputmode="numeric"></label>
         <label>Hours each person loses a week to chasing status and copying between tools<input type="number" id="c-hours" min="0" max="40" step="0.5" value="2" inputmode="decimal"></label>
-        <label>Cost of one working hour ({{CURRENCY}})<input type="number" id="c-rate" min="0" max="100000" step="50" value="500" inputmode="numeric"></label>
+        <label>Cost of one working hour ({{CURRENCY}})<input type="number" id="c-rate" min="0" max="100000" step="1" value="{{CURRENCY_RATE}}" inputmode="numeric"></label>
       </div>
       <div class="calc-out" aria-live="polite">
         <span class="eyebrow">Cost of time lost each month</span>
@@ -291,7 +292,7 @@
         <div class="bar">
           <span></span><span></span><span></span><em>{{APP_HOST}} / reports</em>
         </div>
-        <figure class="shot">
+        <figure class="shot" data-screen="reports">
           <img
             src="/shots/reports.webp"
             data-name="Reports"
@@ -595,8 +596,10 @@
       Start free. Choose a plan when you are ready.
     </h2>
     <p class="lede">
-      Plans are priced per person. The trial includes every Pro feature for 7 days. {{ANNUAL_NOTE}}.
+      Plans are priced per person. The trial includes every Pro feature for 7 days.{{OFFER_LINE}} {{ANNUAL_NOTE}}.
     </p>
+    {{CURRENCY_PICKER}}
+    {{OFFER_BANNER}}
     <div class="plans">
       <div class="plan">
         <h3 style="font-size: 24px">Starter</h3>
@@ -636,6 +639,7 @@
     </div>
     <ul class="assure">
       <li>7-day free trial</li>
+      {{OFFER_ASSURE}}
       <li>No card to start</li>
       <li>Cancel anytime</li>
       <li>Free onboarding call</li>
@@ -660,6 +664,7 @@
         account. Everything your team set up during the trial stays as it is.
       </p>
     </details>
+    {{OFFER_FAQ}}
     <details>
       <summary>What happens if I do not choose a plan?</summary>
       <p>
