@@ -310,29 +310,69 @@ for (const file of readdirSync(join(src, "pages")).filter((f) => f.endsWith(".ht
   const current = (part) =>
     part.replaceAll(`<a href="${meta.path}">`, `<a href="${meta.path}" aria-current="page">`);
   // Structured data for search engines, on the homepage only (a data block, so the CSP's script-src does not apply).
-  const ld =
-    meta.path === "/"
-      ? `<script type="application/ld+json">${JSON.stringify({
-          "@context": "https://schema.org",
-          "@graph": [
-            {
-              "@type": "Organization",
-              name: "HYCROS",
-              url: `${tokens.SITE_URL}/`,
-              logo: `${tokens.SITE_URL}/apple-touch-icon.png`,
-              ...(config.contactEmail ? { email: config.contactEmail } : {}),
-            },
-            {
-              "@type": "SoftwareApplication",
-              name: "HYCROS",
-              alternateName: "Hybrid Cross-functional Organization Suite",
-              applicationCategory: "BusinessApplication",
-              operatingSystem: "Web, Windows, Android",
-              description: meta.description,
-              url: `${tokens.SITE_URL}/`,
-            },
-          ],
-        }).replace(/</g, "\\u003c")}</script>`
+  // Offers use the default currency's monthly prices, which is what the page shows first.
+  const offers = ["starter", "pro"]
+    .filter((plan) => typeof config.prices[plan]?.[defaultCurrency] === "number")
+    .map((plan) => ({
+      "@type": "Offer",
+      name: plan === "pro" ? "Pro" : "Starter",
+      price: config.prices[plan][defaultCurrency],
+      priceCurrency: defaultCurrency,
+      url: `${tokens.SITE_URL}/pricing/`,
+      priceSpecification: {
+        "@type": "UnitPriceSpecification",
+        price: config.prices[plan][defaultCurrency],
+        priceCurrency: defaultCurrency,
+        unitText: "per person per month",
+        referenceQuantity: { "@type": "QuantitativeValue", value: 1, unitCode: "MON" },
+      },
+    }));
+  const graph = [];
+  if (meta.path === "/") {
+    graph.push(
+      {
+        "@type": "Organization",
+        "@id": `${tokens.SITE_URL}/#org`,
+        name: "HYCROS",
+        url: `${tokens.SITE_URL}/`,
+        logo: `${tokens.SITE_URL}/apple-touch-icon.png`,
+        ...(config.contactEmail ? { email: config.contactEmail } : {}),
+      },
+      {
+        "@type": "WebSite",
+        name: "HYCROS",
+        url: `${tokens.SITE_URL}/`,
+        publisher: { "@id": `${tokens.SITE_URL}/#org` },
+      },
+      {
+        "@type": "SoftwareApplication",
+        name: "HYCROS",
+        alternateName: "Hybrid Cross-functional Organization Suite",
+        applicationCategory: "BusinessApplication",
+        operatingSystem: "Web, Windows, Android",
+        description: meta.description,
+        url: `${tokens.SITE_URL}/`,
+        publisher: { "@id": `${tokens.SITE_URL}/#org` },
+        ...(offers.length ? { offers } : {}),
+      },
+    );
+  } else if (!meta.noindex) {
+    // Inner pages: a breadcrumb trail (Home > page) so results can show the path.
+    graph.push({
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${tokens.SITE_URL}/` },
+        { "@type": "ListItem", position: 2, name: meta.title, item: url },
+      ],
+    });
+  }
+  const ld = graph.length
+    ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c")}</script>`
+    : "";
+  // Page analytics: one cookie-free script, only when "analytics" is set in site.config.json (null removes it).
+  const stats =
+    config.analytics?.provider === "plausible" && config.analytics.domain
+      ? `<script defer data-domain="${escape(config.analytics.domain)}" src="https://plausible.io/js/script.js"></script>`
       : "";
   // Pages with animated product screens (data-screen) also load their styles and script.
   const animated = body.includes("data-screen=");
@@ -366,6 +406,7 @@ ${meta.noindex ? '<meta name="robots" content="noindex, follow">' : ""}
 <link rel="stylesheet" href="/css/site.css">
 ${animated ? `<link rel="stylesheet" href="/css/screens.css">
 ` : ""}${ld}
+${stats}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

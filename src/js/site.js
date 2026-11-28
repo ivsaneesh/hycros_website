@@ -3,6 +3,20 @@
   "use strict";
   document.documentElement.classList.add("js");
 
+  /* analytics events: count clicks on the free-trial buttons and the contact links (no-op if the analytics script is off) */
+  window.plausible =
+    window.plausible ||
+    function () {
+      (window.plausible.q = window.plausible.q || []).push(arguments);
+    };
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("a");
+    if (!a) return;
+    var href = a.getAttribute("href") || "";
+    if (a.hasAttribute("data-trial")) window.plausible("Trial click");
+    else if (/^\/contact\/?/.test(href)) window.plausible("Contact click");
+  });
+
   /* mobile menu */
   var burger = document.querySelector(".burger");
   var menu = document.getElementById("menu");

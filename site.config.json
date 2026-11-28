@@ -38,6 +38,10 @@
     "freePeople": 5,
     "freeMonths": 2
   },
+  "analytics": {
+    "provider": "plausible",
+    "domain": "hycros.com"
+  },
   "legal": {
     "legalName": "",
     "registeredAddress": "",
