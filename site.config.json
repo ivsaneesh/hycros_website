@@ -5,14 +5,14 @@
   "contactEmail": "",
   "prices": {
     "starter": {
-      "USD": 2,
-      "GBP": 1.5,
-      "INR": 149
+      "USD": 5,
+      "GBP": 4,
+      "INR": 199
     },
     "pro": {
-      "USD": 4,
-      "GBP": 3,
-      "INR": 299
+      "USD": 9,
+      "GBP": 7,
+      "INR": 399
     }
   },
   "currencies": {

@@ -103,6 +103,9 @@ const tokens = {
   CALC_CURRENCY_PICKER: picker(" calc-pick"),
   PRICE_STARTER: price("starter"),
   PRICE_PRO: price("pro"),
+  // Fixed US-dollar figures for the comparison page, whose competitor prices are all in dollars.
+  PRICE_STARTER_USD: typeof config.prices.starter?.USD === "number" ? money("USD", config.prices.starter.USD) : "",
+  PRICE_PRO_USD: typeof config.prices.pro?.USD === "number" ? money("USD", config.prices.pro.USD) : "",
   PRICE_NOTE:
     discount === null
       ? "per person, per month"
@@ -126,6 +129,8 @@ if (offer) {
   // A sentence that follows another one, so it starts with a space.
   tokens.OFFER_LINE = ` After the trial, ${first} free for ${months}.`;
   tokens.OFFER_ASSURE = `<li>${tokens.OFFER_SHORT}</li>`;
+  // The hero strip: the offer first, in bold, ahead of "No card needed".
+  tokens.OFFER_HERO = `<span class="hot">${tokens.OFFER_SHORT[0].toUpperCase()}${tokens.OFFER_SHORT.slice(1)}</span>`;
   // The footer strip: "7-day free trial · 5 people free for 2 months after the trial · No card needed".
   tokens.OFFER_FOOTER = ` · ${tokens.OFFER_SHORT}`;
   tokens.OFFER_BANNER = `<p class="offer"><b>${
@@ -141,7 +146,7 @@ if (offer) {
         charged at the plan's normal price.
       </p>
     </details>`;
-} else for (const t of ["OFFER_SHORT", "OFFER_LINE", "OFFER_ASSURE", "OFFER_FOOTER", "OFFER_BANNER", "OFFER_FAQ"]) tokens[t] = "";
+} else for (const t of ["OFFER_SHORT", "OFFER_HERO", "OFFER_LINE", "OFFER_ASSURE", "OFFER_FOOTER", "OFFER_BANNER", "OFFER_FAQ"]) tokens[t] = "";
 
 // Legal pages: an empty setting shows a highlighted placeholder, and the build lists what is left to fill in.
 const todo = (label) => `<mark class="todo">${label}</mark>`;

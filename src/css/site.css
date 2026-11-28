@@ -385,6 +385,10 @@ p {
   gap: 6px 18px;
   flex-wrap: wrap;
 }
+.fine .hot {
+  color: #fff;
+  font-weight: 700;
+}
 .fine span::before {
   content: "→ ";
   opacity: 0.7;
@@ -1470,6 +1474,23 @@ mark.todo {
 }
 .ctable .hlc {
   background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+/* A table of words rather than ticks: left aligned, normal weight, normal colour. */
+.ctable.words {
+  min-width: 720px;
+}
+.ctable.words th,
+.ctable.words td {
+  text-align: left;
+  vertical-align: top;
+}
+.ctable.words td {
+  color: var(--text);
+  font-weight: 400;
+  width: auto;
+}
+.ctable.words td.hlc {
+  font-weight: 600;
 }
 .ctable tbody tr:last-child > * {
   border-bottom: 0;
