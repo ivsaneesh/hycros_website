@@ -2,6 +2,7 @@
   "siteUrl": "https://hycros.com",
   "appUrl": "https://app.hycros.com",
   "signupUrl": "https://signup.hycros.com/signup",
+  "demoUrl": "",
   "contactEmail": "",
   "prices": {
     "starter": {

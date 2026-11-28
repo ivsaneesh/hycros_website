@@ -14,6 +14,7 @@
     if (!a) return;
     var href = a.getAttribute("href") || "";
     if (a.hasAttribute("data-trial")) window.plausible("Trial click");
+    else if (a.hasAttribute("data-demo")) window.plausible("Demo click");
     else if (/^\/contact\/?/.test(href)) window.plausible("Contact click");
   });
 
@@ -174,6 +175,22 @@
   function currency() {
     return options[chosen] || options[fallback] || { code: "USD", symbol: "$", locale: "en-US", rate: "" };
   }
+  // The sign-up links carry the visitor's currency and period, and a plan button its plan (data-plan), so the app
+  // offers the same choice when the trial ends. The address the build put in stays the base.
+  var linkTrials = function (code) {
+    Array.prototype.forEach.call(document.querySelectorAll("a[data-trial]"), function (a) {
+      var base = a.getAttribute("data-base") || a.getAttribute("href") || "";
+      a.setAttribute("data-base", base);
+      try {
+        var url = new URL(base, window.location.href);
+        var plan = a.getAttribute("data-plan");
+        if (plan) url.searchParams.set("plan", plan);
+        url.searchParams.set("currency", code);
+        url.searchParams.set("interval", period === "yearly" ? "year" : "month");
+        a.setAttribute("href", url.toString());
+      } catch (e) {}
+    });
+  };
   var apply = function (code) {
     var before = currency();
     chosen = code;
@@ -192,6 +209,7 @@
     Array.prototype.forEach.call(document.querySelectorAll("[data-pick]"), function (b) {
       b.setAttribute("aria-pressed", String(b.getAttribute("data-pick") === cur.code));
     });
+    linkTrials(cur.code);
     // Swap the example hourly rate too, unless the visitor typed their own.
     if (rate && rate.value === before.rate) rate.value = cur.rate;
     update();

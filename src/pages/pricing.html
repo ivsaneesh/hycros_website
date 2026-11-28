@@ -26,7 +26,7 @@
           <li>A simple home screen for staff</li>
           <li>Task lists, project boards and sprints</li>
         </ul>
-        <a class="btn" href="{{SIGNUP_URL}}" data-trial>Start with Starter</a>
+        <a class="btn" href="{{SIGNUP_URL}}" data-trial data-plan="starter">Start with Starter</a>
       </div>
       <div class="plan hl">
         <span class="eyebrow">Most teams</span>
@@ -44,7 +44,7 @@
           <li>Revenue targets, growth plans and weekly updates</li>
           <li>Department documents and team games</li>
         </ul>
-        <a class="btn primary" href="{{SIGNUP_URL}}" data-trial>Start with Pro</a>
+        <a class="btn primary" href="{{SIGNUP_URL}}" data-trial data-plan="pro">Start with Pro</a>
       </div>
       <div class="plan">
         <h2 style="font-size: 26px">Enterprise</h2>
@@ -165,8 +165,11 @@
     <details>
       <summary>What if I do not choose a plan after the trial?</summary>
       <p>
-        On day 7 the workspace is suspended. Your data is kept, so you can pick a plan later and
-        carry on where you left off.
+        With up to 5 people you keep the basic features (Starter) free for 2 months. With more
+        people, or when those 2 months end without a plan, the workspace becomes read-only: everyone
+        can still sign in, see their work and export data, but nothing can be changed until a plan
+        is chosen. If no plan is chosen within 14 more days, the workspace is suspended. Your data
+        is kept, so you can pick a plan later and carry on where you left off.
       </p>
     </details>
     <details>
@@ -193,7 +196,7 @@
       <p>7 days free. No card. Cancel anytime.</p>
       <div class="cta-row" style="justify-content: center">
         <a class="btn white lg" href="{{SIGNUP_URL}}" data-trial>Start free trial</a>
-        <a class="btn ghost lg" href="/contact/">Talk to us</a>
+        <a class="btn ghost lg" href="/contact/">Talk to us</a>{{DEMO_BTN}}
       </div>
     </div>
   </div>

@@ -84,7 +84,7 @@ server {
     client_max_body_size 64k;
     location = / { return 302 https://$MARKETING_DOMAIN/; }
     # Only the sign-up pages, their API and the built files they load. Everything else (the console) is not published here.
-    location ~ ^/(?:signup(?:/.*)?|api/signup/(?:config|start|verify)|assets/.*|favicon\.[a-z]+)\$ {
+    location ~ ^/(?:signup(?:/.*)?|api/signup/(?:config|plans|start|verify)|assets/.*|favicon\.[a-z]+)\$ {
         proxy_pass http://127.0.0.1:$PLATFORM_PORT;
         proxy_http_version 1.1;
         proxy_set_header Host \$host;

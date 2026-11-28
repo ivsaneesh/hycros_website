@@ -63,6 +63,17 @@ When the product's look or the demo data changes, update the matching scene in `
   page stores the version of the terms each person accepted (`TERMS_VERSION` in `platform-admin/src/signup/signup.ts`
   in the product repository); bump it whenever the terms or privacy text changes.
 - Point `signupUrl` at the platform-admin sign-up page and `appUrl` at the product.
+- In Platform Admin → Plans, create the plans with the codes `starter` and `pro` (the same keys as `prices` here) and
+  a monthly and yearly price in each currency. The yearly price is the discounted monthly price times 12.
+- Build for release with `PLANS_URL=https://<sign-up domain>/api/signup/plans node build.mjs`. The build then stops if
+  any price on the site differs from what people are billed.
+
+### The plan link
+
+Every sign-up link carries the visitor's currency and period (`?currency=GBP&interval=year`), and the Start with
+Starter and Start with Pro buttons (`data-plan`) also carry the plan. The sign-up page keeps the choice, and the
+product's Settings → Subscription opens on it when the trial ends. `src/js/site.js` writes the links when the currency
+or period changes.
 - The platform-admin sign-up page needs `PLATFORM_SIGNUP_ENABLED=1` and a CSP that allows the captcha (see the plan, Phase 4).
 
 ## Social image and icons

@@ -3,6 +3,8 @@
 //
 //   node build.mjs            build into dist
 //   node build.mjs --serve    build, then serve dist on http://localhost:4300
+//   PLANS_URL=https://signup.example.com/api/signup/plans node build.mjs
+//                             also stop the build if a price differs from what people are billed
 //
 // Settings (domains, prices, contact email) are in site.config.json. A page starts with one comment holding
 // {"title": "...", "description": "...", "path": "/features/", "noindex": false}.
@@ -88,11 +90,25 @@ const picker = (extraClass = "") =>
         )}">${escape(symbol(code))} ${code}</button>`
     )
     .join("")}</div>`;
+// APP_URL and SIGNUP_URL in the environment override site.config.json for one build, for a staging or local test of the
+// sign-up path without editing the config (for example SIGNUP_URL=http://127.0.0.1:4100/signup).
+const appUrl = process.env.APP_URL || config.appUrl;
 const tokens = {
   SITE_URL: config.siteUrl.replace(/\/$/, ""),
-  APP_URL: config.appUrl.replace(/\/$/, ""),
-  APP_HOST: new URL(config.appUrl).host,
-  SIGNUP_URL: config.signupUrl,
+  APP_URL: appUrl.replace(/\/$/, ""),
+  APP_HOST: new URL(appUrl).host,
+  SIGNUP_URL: process.env.SIGNUP_URL || config.signupUrl,
+  // "Book a demo": a calendar link set as demoUrl in site.config.json. Empty means no button anywhere on the site.
+  DEMO_BTN: config.demoUrl
+    ? `<a class="btn ghost lg" href="${escape(config.demoUrl)}" target="_blank" rel="noopener" data-demo>Book a demo</a>`
+    : "",
+  DEMO_CARD: config.demoUrl
+    ? `<div class="card">
+        <h3>Book a demo</h3>
+        <p>A short walk-through of HYCROS with our team, using your kind of work as the example.</p>
+        <p><a class="btn primary" href="${escape(config.demoUrl)}" target="_blank" rel="noopener" data-demo>Pick a time</a></p>
+      </div>`
+    : "",
   CONTACT_EMAIL: config.contactEmail,
   // The default currency's symbol; site.js swaps every [data-cur-symbol] for the visitor's currency.
   CURRENCY: `<span data-cur-symbol>${escape(symbol(defaultCurrency))}</span>`,
@@ -117,33 +133,30 @@ const tokens = {
       ? `Save ${config.annualDiscountPercent}% with yearly billing`
       : "Save with yearly billing",
 };
-// The offer after the trial: the first N people are free for M months on Starter or Pro. Set "afterTrialOffer"
-// to null in site.config.json to take it off every page; each token below is then empty.
+// The free plan after the trial (product decision D45): with up to N people, keep using the basic (Starter) features
+// free for M months; with more people the workspace becomes read-only until a plan is chosen. Set "afterTrialOffer" to
+// null in site.config.json to take it off every page; each token below is then empty.
 const offer = config.afterTrialOffer;
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 if (offer) {
   const people = plural(offer.freePeople, "person").replace("persons", "people");
   const months = plural(offer.freeMonths, "month");
-  const first = offer.freePeople === 1 ? "your first person is" : `your first ${people} are`;
-  tokens.OFFER_SHORT = `${people} free for ${months} after the trial`;
+  tokens.OFFER_SHORT = `Then free for up to ${people} for ${months}`;
   // A sentence that follows another one, so it starts with a space.
-  tokens.OFFER_LINE = ` After the trial, ${first} free for ${months}.`;
-  tokens.OFFER_ASSURE = `<li>${tokens.OFFER_SHORT}</li>`;
+  tokens.OFFER_LINE = ` After the trial, teams of up to ${people} keep the basic features free for ${months}.`;
+  tokens.OFFER_ASSURE = `<li>Free basic plan for up to ${people} for ${months} after the trial</li>`;
   // The hero strip: the offer first, in bold, ahead of "No card needed".
-  tokens.OFFER_HERO = `<span class="hot">${tokens.OFFER_SHORT[0].toUpperCase()}${tokens.OFFER_SHORT.slice(1)}</span>`;
-  // The footer strip: "7-day free trial · 5 people free for 2 months after the trial · No card needed".
-  tokens.OFFER_FOOTER = ` · ${tokens.OFFER_SHORT}`;
-  tokens.OFFER_BANNER = `<p class="offer"><b>${
-    offer.freePeople === 1 ? "Your first person" : `Your first ${people}`
-  } free for ${months}.</b> Choose Starter or Pro when your trial ends and you pay nothing for ${
-    offer.freePeople === 1 ? "them" : "those " + people
-  } for ${months}, only for anyone beyond ${offer.freePeople}.</p>`;
+  tokens.OFFER_HERO = `<span class="hot">Free for up to ${people} for ${months} after the trial</span>`;
+  // The footer strip: "7-day free trial · then free for up to 5 people for 2 months · No card needed".
+  tokens.OFFER_FOOTER = ` · then free for up to ${people} for ${months}`;
+  tokens.OFFER_BANNER = `<p class="offer"><b>Free for up to ${people} for ${months} after the trial.</b> Try every Pro feature for 7 days, then keep using the basic features (Starter) free for ${months} with up to ${people}. With more people, choose Starter or Pro to keep working.</p>`;
   tokens.OFFER_FAQ = `<details>
       <summary>Is anything free after the trial?</summary>
       <p>
-        Yes. When you choose Starter or Pro after your trial, ${first} free for your first
-        ${months}. You pay only for anyone beyond ${offer.freePeople}. After ${months}, every person is
-        charged at the plan's normal price.
+        Yes. After the 7-day trial with every feature, teams of up to ${people} keep using the basic
+        features (Starter) free for ${months}. Features outside Starter switch off until you choose a plan.
+        With more than ${people}, the workspace becomes read-only until you choose Starter or Pro. After
+        the ${months}, choose a plan to keep working; your data is kept.
       </p>
     </details>`;
 } else for (const t of ["OFFER_SHORT", "OFFER_HERO", "OFFER_LINE", "OFFER_ASSURE", "OFFER_FOOTER", "OFFER_BANNER", "OFFER_FAQ"]) tokens[t] = "";
@@ -176,6 +189,44 @@ for (const plan of ["starter", "pro"]) {
 }
 if (typeof config.annualDiscountPercent !== "number")
   warnings.push('annualDiscountPercent is not set: the site says "Save with yearly billing" without a figure.');
+
+// Price check: with PLANS_URL set (the sign-up service's /api/signup/plans), every price on the site must be the price
+// people are billed, or the build stops. Monthly: the price itself. Yearly: the discounted monthly price times 12.
+// Amounts are compared in the smallest unit (cents, pence, paise). Without PLANS_URL the check is skipped.
+if (process.env.PLANS_URL) {
+  let billed;
+  try {
+    const res = await fetch(process.env.PLANS_URL, { signal: AbortSignal.timeout(10_000) });
+    billed = (await res.json()).plans;
+    if (!res.ok || !Array.isArray(billed)) throw new Error(`answered ${res.status}`);
+  } catch (err) {
+    console.error(`Price check: could not read ${process.env.PLANS_URL} (${err.message}).`);
+    process.exit(1);
+  }
+  const problems = [];
+  for (const [plan, byCurrency] of Object.entries(config.prices)) {
+    const live = billed.find((p) => p.code === plan);
+    for (const [code, value] of Object.entries(byCurrency)) {
+      if (typeof value !== "number") continue;
+      const expected = { month: Math.round(value * 100) };
+      if (discount !== null) expected.year = Math.round(yearly(code, value) * 12 * 100);
+      for (const [interval, amount] of Object.entries(expected)) {
+        const got = live?.prices.find((x) => x.currency === code && x.interval === interval)?.seatAmount;
+        if (got !== amount)
+          problems.push(
+            `${plan} ${code} ${interval === "month" ? "monthly" : "yearly"}: the site says ${amount / 100}, billing ${got === undefined ? "has no price" : `charges ${got / 100}`}`,
+          );
+      }
+    }
+  }
+  if (problems.length) {
+    console.error("Price check failed: the site's prices differ from what people are billed.");
+    for (const p of problems) console.error(`  ${p}`);
+    console.error("Fix site.config.json or the plan prices in Platform Admin, then build again.");
+    process.exit(1);
+  }
+  console.log("Price check: the site's prices match billing.");
+}
 
 // The features page lists the product's own feature guide (data/help-features.json, a copy of the product's
 // server/src/data/help-features.json; refresh it with the steps in README.md), so it cannot drift from the product.
