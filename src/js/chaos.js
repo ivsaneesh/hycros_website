@@ -2,8 +2,10 @@
    Status-chasing messages swarm around the blurred product screen on the right. They sit at different depths and drift
    with the mouse; the mouse also pushes them away and a click sends one more "any update?". After a moment, or as soon
    as the visitor scrolls on, the messages are pulled into the screen along curved paths, the counter drops to zero, the
-   real screen comes into focus and plays its story, the HYCROS logo frame (an open bracket with two amber dots) draws
-   itself around it, and three answer chips pop on: who has it, how far, when it is due.
+   real screen comes into focus, the HYCROS logo frame (an open bracket with two amber dots) draws itself around it,
+   and the screen tells its story in three real product states: an employee's task list with only the Start button
+   lit and one click (chip 1), the timer running so the timesheet fills itself (chip 2), then management's Team assigned
+   tasks, every report live and ready (chip 3).
    "Replay the chaos" starts it again. Off when reduce motion is on. */
 /* global document, window */
 (function () {
@@ -19,7 +21,9 @@
   var meter = tag.querySelector("b");
   var meterLbl = tag.querySelector(".lbl");
   var again = sec.querySelector(".chaos-replay");
-  var fig = side.querySelector("figure.shot");
+  var barEm = frame.querySelector(".bar em");
+  var host = barEm ? barEm.textContent.split(" / ")[0] : "";
+  var stepTimers = [];
   var ringSvg = side.querySelector(".chaos-ring");
   var ringPath = ringSvg.firstElementChild;
 
@@ -122,6 +126,40 @@
     MESSAGES.slice(0, n).forEach(function (m) { frags.push(make(m[0], m[1], m[2], m[3])); });
   }
 
+  // the screen's three steps (data-step: 0 and a = My Tasks, b = timer running, c = Team assigned tasks)
+  function setStep(step) {
+    side.setAttribute("data-step", step);
+    if (barEm) barEm.textContent = host + " / " + (step === "c" ? "member-tasks" : "my-tasks");
+  }
+  function later(fn, ms) { stepTimers.push(setTimeout(fn, ms)); }
+  function resetSteps() {
+    stepTimers.forEach(clearTimeout);
+    stepTimers = [];
+    side.classList.remove("s1", "s2", "s3", "cur-show", "cur-go", "cur-press");
+    setStep("0");
+  }
+  function playSteps() {
+    resetSteps();
+    setStep("a");
+    later(function () { side.classList.add("s1", "cur-show"); }, 250);
+    later(function () { side.classList.add("cur-go"); }, 450);
+    later(function () { side.classList.add("cur-press"); }, 1500);
+    later(function () {
+      side.classList.remove("cur-press", "cur-show");
+      setStep("b");
+      side.classList.add("s2");
+    }, 1750);
+    later(function () {
+      setStep("c");
+      side.classList.add("s3");
+    }, 3700);
+  }
+  function showAllSteps() {
+    resetSteps();
+    side.classList.add("s1", "s2", "s3");
+    setStep("c");
+  }
+
   function sort() {
     if (sortAt || done) return;
     sortAt = performance.now();
@@ -135,6 +173,7 @@
       field.textContent = "";
       frags = [];
       done = true;
+      showAllSteps();
     }
   }
 
@@ -216,8 +255,7 @@
       sec.classList.add("done");
       if (ringLen) ringPath.style.strokeDashoffset = "0";
       sec.style.setProperty("--dotS", "1");
-      // the screen's own story starts from the top now that it can be seen
-      if (fig && fig.screenPlayer) fig.screenPlayer.restart();
+      playSteps();
     }
     if (done) { live = false; return; } // nothing left to move
     window.requestAnimationFrame(frame_);
@@ -246,6 +284,7 @@
 
   sec.classList.add("is-live");
   sec.style.setProperty("--p", "0");
+  resetSteps();
   W = side.clientWidth;
   build();
   measure();
@@ -268,6 +307,7 @@
     startAt = 0;
     pings = 1284;
     sec.classList.remove("done");
+    resetSteps();
     sec.style.setProperty("--dotS", "0");
     sec.style.setProperty("--p", "0");
     if (ringLen) ringPath.style.strokeDashoffset = String(ringLen);

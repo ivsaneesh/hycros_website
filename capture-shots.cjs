@@ -55,6 +55,7 @@ const mark = `<svg xmlns="http://www.w3.org/2000/svg" width="150" height="36" vi
   };
   const shots = [
     ["dashboard", "/dashboard"],
+    ["team", "/member-tasks"],
     ["tasks", "/tasks"],
     ["boards", "/projects/view?id=1", openBoard],
     ["leads", "/leads"],

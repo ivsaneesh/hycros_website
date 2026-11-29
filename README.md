@@ -36,7 +36,7 @@ off the page are set in `GROUPS` and `HIDE` in `build.mjs`.
 The real product screens come from a demo company: `HYCROS_REPO=<hycros checkout> node capture-shots.cjs` (the steps to set it up are at the top of
 that file and run in the product repository; the seed is `server/scripts/seed-demo.ts` there). Re-run it when the product's look changes.
 
-Pages expect these files in `src/public/shots/` (WebP, 1440x900): `dashboard`, `tasks`, `boards`, `leads`, `timesheet`,
+Pages expect these files in `src/public/shots/` (WebP, 1440x900): `dashboard`, `team` (Team assigned tasks), `tasks`, `boards`, `leads`, `timesheet`,
 `people`, `reports`. A missing file shows a marked "Product screenshot goes here" box, so the site never shows a broken image.
 Capture them from a demo company, never from real customer data.
 
@@ -47,7 +47,9 @@ On the home page each screenshot is played as a short animated scene: a live cop
 load those two files on their own. Each scene repeats the demo data in the screenshot and plays a short story, such as pressing
 Resume, dragging a card or approving leave. It plays only while it is on screen, and the frame bar has a pause button. The screenshot
 stays in the figure: visitors without JavaScript, or with reduce motion turned on, see the screenshot, and screen readers read its alt text.
-When the product's look or the demo data changes, update the matching scene in `screens.js` as well as the screenshot.
+When the product's look or the demo data changes, update the matching scene in `screens.js` as well as the screenshot. Note: the scenes in `screens.js` still draw the product's older screens (the screenshots were refreshed from the latest build on 2026-11-29, the scenes were not).
+
+The home page hero does not use a scene: it shows real screenshots, `team` plus `hero-start` and `hero-running` (My Tasks before and after the one-click timer), the last two from `node capture-hero.cjs`, run the same way as `capture-shots.cjs`.
 
 ### Interactive pieces
 
@@ -57,7 +59,7 @@ the site's content security policy requires.
 
 | Piece | Where | Marker | Files |
 | ----- | ----- | ------ | ----- |
-| Chaos hero (messages swarm a blurred dashboard, then sort into it; Replay button) | Home page top | `data-chaos` | `chaos.css`, `chaos.js` |
+| Hero: messages swarm a blurred screen, sort into it, the logo frame draws around it, then three real product states play (an employee's My Tasks with only the one-click Start button lit, the timer running, then management's Team assigned tasks); Replay button; one screen tall | Home page top | `data-chaos` | `chaos.css`, `chaos.js` |
 | "Any update?" team chat demo | `/try/` | `data-ask` | `ask.css`, `ask.js` |
 | Before and after slider | `/try/` | `data-ba` | `ba.css`, `ba.js` |
 | Monday morning game (30 second clock) | `/try/` | `data-sim` | `sim.css`, `sim.js` |
