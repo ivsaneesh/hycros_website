@@ -1,0 +1,229 @@
+/* Monday morning game (home page). A fake work desktop with a 30 second clock. Win or lose, it ends on the HYCROS
+   task card. sim.js unhides the section, so nothing shows without JavaScript. */
+
+.sim {
+  margin-top: 32px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.sim-start {
+  padding: 40px 28px;
+  display: grid;
+  gap: 12px;
+  justify-items: start;
+}
+
+/* clock */
+.sim-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--soft);
+}
+.sim-time {
+  font: 800 34px/1 var(--display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  min-width: 3.4ch;
+}
+.sim-meter {
+  flex: 1;
+  height: 10px;
+  border-radius: 99px;
+  background: var(--border);
+  overflow: hidden;
+}
+.sim-meter i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: left;
+  border-radius: 99px;
+}
+.sim.hurry .sim-meter i,
+#sim.hurry .sim-meter i {
+  background: var(--bad);
+}
+#sim.hurry .sim-time {
+  color: var(--bad);
+}
+.sim-clicks {
+  font: 600 13px var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* the fake desktop */
+.sim-app {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 0.9fr) minmax(0, 1.2fr);
+  min-height: 300px;
+}
+.sim-tabs {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 12px;
+  border-right: 1px solid var(--border);
+  background: var(--soft);
+}
+.sim-tab,
+.sim-item {
+  font: 600 14px var(--font);
+  text-align: left;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  border-radius: 10px;
+  padding: 10px 12px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.sim-tab:hover,
+.sim-item:hover {
+  background: var(--accent-soft);
+}
+.sim-tab.on {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.sim-list {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 12px;
+  border-right: 1px solid var(--border);
+}
+.sim-item {
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+.sim-item.seen {
+  color: var(--muted);
+  text-decoration: line-through;
+  text-decoration-color: color-mix(in srgb, var(--muted) 50%, transparent);
+}
+.sim-view {
+  padding: 20px;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+.sim-vh {
+  font: 700 17px var(--display);
+}
+.sim-vp {
+  line-height: 1.55;
+}
+.sim-hint {
+  color: var(--muted);
+}
+.sim-view.hit {
+  background: color-mix(in srgb, var(--ok) 12%, var(--surface));
+}
+
+/* result */
+.sim-end {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.sim-result {
+  padding: 32px 28px;
+  display: grid;
+  gap: 12px;
+  align-content: center;
+  background: var(--soft);
+  border-right: 1px solid var(--border);
+}
+.sim-head {
+  font-size: clamp(26px, 3.4vw, 38px);
+}
+.sim-sub {
+  color: var(--muted);
+}
+.sim-end.won .sim-kick {
+  color: var(--ok);
+}
+.sim-end:not(.won) .sim-kick {
+  color: var(--bad);
+}
+.sim-hy {
+  padding: 32px 28px;
+  display: grid;
+  gap: 16px;
+  align-content: center;
+}
+.sim-task {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+  background: var(--soft);
+}
+.sim-task-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.sim-task-top b {
+  font: 700 18px var(--display);
+}
+.sim-pill {
+  font: 600 12px var(--mono);
+  color: var(--accent);
+  background: var(--accent-soft);
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+.sim-bar {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--border);
+  overflow: hidden;
+}
+.sim-bar i {
+  display: block;
+  width: 80%;
+  height: 100%;
+  background: var(--accent);
+}
+.sim-task-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.sim [hidden] {
+  display: none;
+}
+
+@media (max-width: 820px) {
+  .sim-app {
+    grid-template-columns: 1fr;
+  }
+  .sim-tabs {
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .sim-list {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .sim-end {
+    grid-template-columns: 1fr;
+  }
+  .sim-result {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+}

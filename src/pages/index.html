@@ -1,5 +1,5 @@
 <!--{"title":"HYCROS | Project and people management for any team","description":"Project and people management for any team. Tasks, time, leave and sales enquiries in one place. Try HYCROS free for 7 days, no card needed.","noSignupDescription":"Project and people management for any team. Tasks, time, leave and sales enquiries in one place. Book a demo and get a free onboarding call.","path":"/"}-->
-<section class="hero">
+<section class="hero chaos" data-chaos>
   <div class="wrap">
     <div class="copy">
       <span class="eyebrow">Project and people management for any team</span>
@@ -17,20 +17,25 @@
         <!--if-signup-->{{OFFER_HERO}}<span>No card needed</span><span>Cancel anytime</span><span>Free onboarding call</span><!--/if-signup--><!--if-no-signup--><span class="hot">Free onboarding call</span><span>Priced per person</span><span>Cancel anytime</span><!--/if-no-signup-->
       </div>
     </div>
-    <div class="frame">
-      <div class="bar">
-        <span></span><span></span><span></span><em>{{APP_HOST}} / dashboard</em>
+    <div class="chaos-side">
+      <div class="chaos-field" aria-hidden="true"></div>
+      <p class="chaos-tag" aria-hidden="true"><span class="ha-kick">Monday, 9:04am</span><b>1,284</b><span class="lbl">status pings this week</span></p>
+      <div class="frame">
+        <div class="bar">
+          <span></span><span></span><span></span><em>{{APP_HOST}} / dashboard</em>
+        </div>
+        <figure class="shot" data-screen="dashboard">
+          <img
+            src="/shots/dashboard.webp"
+            data-name="Dashboard"
+            alt="My Tasks in HYCROS: overdue and upcoming tasks with progress and a Resume button"
+            width="1440"
+            height="900"
+            fetchpriority="high"
+          />
+        </figure>
       </div>
-      <figure class="shot" data-screen="dashboard">
-        <img
-          src="/shots/dashboard.webp"
-          data-name="Dashboard"
-          alt="My Tasks in HYCROS: overdue and upcoming tasks with progress and a Resume button"
-          width="1440"
-          height="900"
-          fetchpriority="high"
-        />
-      </figure>
+      <button class="chaos-replay" type="button" aria-hidden="true" tabindex="-1">&#8634; Replay the chaos</button>
     </div>
   </div>
 </section>
@@ -56,7 +61,7 @@
   </div>
 </section>
 
-{{CLIENTS}}
+{{CLIENT_PROOF}}
 
 <section class="band" id="tour">
   <div class="wrap">
@@ -232,6 +237,7 @@
       Every extra tool is another login, another bill and another place where the numbers do not
       match. HYCROS puts the whole working day in one place.
     </p>
+
     <div class="compare">
       <div class="col before">
         <h3>Without HYCROS</h3>
@@ -256,23 +262,26 @@
         </ul>
       </div>
     </div>
+  </div>
+</section>
 
-    <div class="calc" id="calc" hidden>
-      <div class="calc-in">
-        <h3>What does chasing status cost your team?</h3>
-        <p class="muted small">
-          Example figures. Change them to match your team; nothing you type leaves this page.
+<section class="band" id="try-teaser">
+  <div class="wrap">
+    <div class="split2" style="align-items: center">
+      <div class="stack">
+        <span class="eyebrow">Try it</span>
+        <h2 class="h2" style="max-width: 16ch">Feel what chasing status costs.</h2>
+        <p class="lede">
+          Four short demos: ask a team for an update, clear the clutter, beat a Monday morning and
+          price your own team's chasing.
         </p>
-        {{CALC_CURRENCY_PICKER}}
-        <label>People on the team<input type="number" id="c-people" min="1" max="5000" value="10" inputmode="numeric"></label>
-        <label>Hours each person loses a week to chasing status and copying between tools<input type="number" id="c-hours" min="0" max="40" step="0.5" value="2" inputmode="decimal"></label>
-        <label>Cost of one working hour ({{CURRENCY}})<input type="number" id="c-rate" min="0" max="100000" step="1" value="{{CURRENCY_RATE}}" inputmode="numeric"></label>
+        <p style="margin-top: 6px"><a class="btn primary lg" href="/try/">Try the demos</a></p>
       </div>
-      <div class="calc-out" aria-live="polite">
-        <span class="eyebrow">Cost of time lost each month</span>
-        <b id="c-cost">-</b>
-        <span id="c-time">-</span>
-        <a class="btn white lg" href="{{SIGNUP_URL}}" data-trial>Win that time back</a>
+      <div class="grid try-grid" style="margin-top: 0">
+        <a class="card try-card" href="/try/#ask"><span class="eyebrow">01</span><h3>Ask for an update</h3><p>How long does an answer take?</p></a>
+        <a class="card try-card" href="/try/#clutter"><span class="eyebrow">02</span><h3>Clear the clutter</h3><p>Drag away the spreadsheets.</p></a>
+        <a class="card try-card" href="/try/#sim"><span class="eyebrow">03</span><h3>Monday, 9:04am</h3><p>Find one answer in 30 seconds.</p></a>
+        <a class="card try-card" href="/try/#cost"><span class="eyebrow">04</span><h3>The cost</h3><p>What your team's chasing adds up to.</p></a>
       </div>
     </div>
   </div>
@@ -331,6 +340,7 @@
     </div>
   </div>
 </section>
+
 
 <section class="band" id="roles">
   <div class="wrap">

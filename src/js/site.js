@@ -239,4 +239,47 @@
   } else {
     update();
   }
+
+  /* Night shift motion: blocks fade and rise in as they reach the screen, and the big numbers count up.
+     Only with IntersectionObserver and without reduce motion, so nothing is ever left hidden. */
+  var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!calm && "IntersectionObserver" in window) {
+    var sel = ".band .eyebrow, .band .h2, .band > .wrap > .lede, .card, .plan, .compare .col, .statrow > div, .tour .frame, .split2 > *, .secpanel, .final, .client, .day, details, .pagehead + .band .wrap > *";
+    var items = Array.prototype.filter.call(document.querySelectorAll(sel), function (el) {
+      return !el.closest(".hero, .chaos, .reveal");
+    });
+    var countUp = function (el) {
+      var m = /^(d+)(.*)$/.exec(el.textContent.trim());
+      if (!m) return;
+      var to = +m[1], rest = m[2], t0 = 0;
+      var step = function (now) {
+        t0 = t0 || now;
+        var k = Math.min(1, (now - t0) / 1100);
+        el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + rest;
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    var io = new IntersectionObserver(
+      function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          e.target.classList.add("in");
+          var dt = e.target.querySelector && e.target.querySelector("dt");
+          if (dt && e.target.parentNode.classList.contains("statrow")) countUp(dt);
+          io.unobserve(e.target);
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px" }
+    );
+    items.forEach(function (el) {
+      // anything already on screen at load stays put; only what is further down animates in
+      if (el.getBoundingClientRect().top < window.innerHeight) return;
+      // cards in one row arrive one after another
+      var sibs = Array.prototype.filter.call(el.parentNode.children, function (c) { return items.indexOf(c) >= 0; });
+      el.style.setProperty("--rd", Math.min(4, sibs.indexOf(el)) * 90 + "ms");
+      el.classList.add("reveal");
+      io.observe(el);
+    });
+  }
 })();

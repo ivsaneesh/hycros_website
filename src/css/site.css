@@ -1610,3 +1610,108 @@ mark.todo {
 .ctable tbody tr:last-child > * {
   border-bottom: 0;
 }
+
+/* sections fade and rise in as they reach the screen (site.js adds .reveal; off with reduce motion) */
+.reveal {
+  opacity: 0;
+  transform: translateY(26px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition-delay: var(--rd, 0ms);
+}
+.reveal.in {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* a hidden button stays hidden, whatever its display style */
+.btn[hidden] {
+  display: none;
+}
+
+/* the home page teaser cards that lead to the Try it page */
+a.try-card {
+  text-decoration: none;
+  color: inherit;
+  transition:
+    transform 0.15s,
+    border-color 0.15s;
+}
+a.try-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+.try-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.try-card {
+  padding: 18px;
+}
+.try-card h3 {
+  font-size: 18px;
+}
+@media (max-width: 480px) {
+  .try-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* a slim line of proof under the numbers on the home page */
+.proof {
+  padding-block: 28px 0;
+}
+.proof-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 22px;
+  padding: 14px 20px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+}
+.proof-k {
+  font: 600 12px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.proof-c {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+.proof-c img {
+  height: 28px;
+  width: auto;
+  background: #fff;
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+.proof-f {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.proof-more {
+  margin-left: auto;
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.proof-more:hover {
+  text-decoration: underline;
+}
+@media (max-width: 640px) {
+  .proof-more {
+    margin-left: 0;
+  }
+}

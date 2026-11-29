@@ -1,0 +1,136 @@
+/* Cost calculator's pile of chasing messages (home page). The more people and hours, the bigger the pile at the bottom
+   of the indigo panel. "Sort it out" sweeps the pile into one tidy HYCROS card. pile.js adds .pile-live and .sorted. */
+
+.calc.pile-live .calc-out {
+  position: relative;
+  overflow: hidden;
+  align-content: start;
+  min-height: 460px;
+  padding-bottom: 230px; /* room for the pile */
+}
+.calc.pile-live .calc-out > :not(.pile):not(.pile-card) {
+  position: relative;
+  z-index: 2;
+}
+.pile {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 200px;
+  z-index: 1;
+  pointer-events: none;
+}
+.pile-count {
+  font: 600 13px var(--mono);
+  color: #fde68a;
+}
+.pb {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  white-space: nowrap;
+  font: 500 12.5px/1.2 var(--font);
+  padding: 6px 10px;
+  border-radius: 12px 12px 12px 3px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 6px 16px rgba(8, 9, 40, 0.3);
+  transition:
+    transform 0.6s cubic-bezier(0.3, 1.4, 0.5, 1),
+    opacity 0.4s;
+  will-change: transform;
+}
+.pb.d {
+  background: #2b2f9e;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 12px 12px 3px 12px;
+}
+.pb.y {
+  background: #fde68a;
+  color: #4a3500;
+  border-radius: 3px;
+  font-weight: 700;
+}
+.pb.r {
+  background: #e11d48;
+  color: #fff;
+  border-radius: 999px;
+  font-weight: 700;
+}
+.pb.sweep {
+  transition:
+    transform 0.55s cubic-bezier(0.6, 0, 0.8, 0.4),
+    opacity 0.5s 0.15s;
+}
+
+/* the tidy card the pile turns into */
+.pile-card {
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  bottom: 24px;
+  z-index: 3;
+  background: #fff;
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+  box-shadow: 0 20px 50px rgba(8, 9, 40, 0.4);
+  transform: translateY(20px) scale(0.95);
+  opacity: 0;
+  transition:
+    opacity 0.4s,
+    transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.pile-card[hidden] {
+  display: none;
+}
+.calc.sorted .pile-card {
+  opacity: 1;
+  transform: none;
+}
+.pile-card b {
+  font: 700 15px var(--display);
+}
+/* the panel's own rule for its spans (light text, bottom margin) must not reach the white card */
+.calc-out .pile-card span {
+  color: var(--ink);
+  margin: 0;
+}
+.pile-card-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13.5px;
+}
+.pile-card-row i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #18794e;
+  flex: none;
+}
+.pile-card-row em {
+  margin-left: auto;
+  font: 600 11.5px var(--mono);
+  font-style: normal;
+  color: #585b75;
+}
+.calc-out .pile-card .pile-card-note {
+  font: 600 12px var(--mono);
+  color: #18794e;
+  border-top: 1px solid #e3e4ee;
+  padding-top: 8px;
+}
+@media (max-width: 760px) {
+  .calc.pile-live .calc-out {
+    min-height: 420px;
+  }
+  .pile-card {
+    left: 16px;
+    right: 16px;
+  }
+}

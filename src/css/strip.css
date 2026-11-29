@@ -1,0 +1,61 @@
+/* The "No more" strip under the home page hero. As it scrolls into view each retired item is struck through in turn
+   with a red marker line, then the closing line gets an amber highlighter swipe. strip.js adds .live, then .on to each
+   item and .done to the strip. Without JavaScript the items stay struck through as before. */
+
+.strip.live s {
+  text-decoration: none;
+  position: relative;
+  display: inline-block;
+  transition: color 0.3s 0.15s;
+}
+.strip.live s::after {
+  content: "";
+  position: absolute;
+  left: -3px;
+  right: -3px;
+  top: 52%;
+  height: 3px;
+  border-radius: 3px;
+  background: #e11d48;
+  transform-origin: left center;
+  transform: scaleX(0) rotate(var(--tilt, -1.2deg));
+  transition: transform 0.38s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.strip.live s.on::after {
+  transform: scaleX(1) rotate(var(--tilt, -1.2deg));
+}
+.strip.live s.on {
+  color: color-mix(in srgb, var(--muted) 70%, transparent);
+}
+.strip.live b:last-child {
+  position: relative;
+  z-index: 0;
+}
+.strip.live b:last-child::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  bottom: 1px;
+  height: 0.7em;
+  z-index: -1;
+  background: #fde68a;
+  border-radius: 3px;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.55s cubic-bezier(0.5, 0, 0.2, 1);
+}
+.strip.live.done b:last-child::before {
+  transform: scaleX(1);
+}
+@media (prefers-color-scheme: dark) {
+  .strip.live b:last-child::before {
+    background: rgba(245, 158, 11, 0.35);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip.live s::after,
+  .strip.live b:last-child::before {
+    transition: none;
+  }
+}
