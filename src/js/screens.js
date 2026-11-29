@@ -878,6 +878,7 @@
 
   document.querySelectorAll("figure.shot[data-screen]").forEach(function (fig) {
     var def = SCREENS[fig.getAttribute("data-screen")];
-    if (def) new Player(fig, def);
+    // kept on the figure so another script (the home page hero) can start the story again
+    if (def) fig.screenPlayer = new Player(fig, def);
   });
 })();

@@ -206,6 +206,22 @@ tokens.CLIENTS = customers.length
 </section>`)
   : "";
 
+// A slim line of proof on the home page: who already runs on HYCROS, with a link to the full client page.
+tokens.CLIENT_PROOF = customers.length
+  ? `<section class="proof" aria-label="Clients">
+  <div class="wrap">
+    <p class="proof-line"><span class="proof-k">Run by teams like</span>${customers
+      .slice(0, 3)
+      .map((c) => {
+        const mark = `<b>${escape(c.name)}</b>`;
+        const fact = [c.people ? `${c.people} people` : "", c.since ? `since ${escape(c.since)}` : ""].filter(Boolean).join(" · ");
+        return `<span class="proof-c">${mark}${fact ? `<span class="proof-f">${fact}</span>` : ""}</span>`;
+      })
+      .join("")}<a class="proof-more" href="/clients/">See our clients <span aria-hidden="true">→</span></a></p>
+  </div>
+</section>`
+  : "";
+
 // The free plan after the trial (product decision D45): with up to N people, keep using the basic (Starter) features
 // free for M months; with more people the workspace becomes read-only until a plan is chosen. Set "afterTrialOffer" to
 // null in site.config.json to take it off every page; each token below is then empty.
@@ -500,6 +516,20 @@ for (const file of readdirSync(join(src, "pages")).filter((f) => f.endsWith(".ht
       ],
     });
   }
+  // Question-and-answer sections (<details>) become FAQPage data, so search results can show the questions.
+  if (!meta.noindex) {
+    const plain = (s) =>
+      fill(s)
+        .replace(/<[^>]+>/g, " ")
+        .replace(/&amp;/g, "&")
+        .replace(/&nbsp;/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    const faq = [...body.matchAll(/<details>\s*<summary>([\s\S]*?)<\/summary>\s*<p>([\s\S]*?)<\/p>\s*<\/details>/g)]
+      .map((q) => ({ "@type": "Question", name: plain(q[1]), acceptedAnswer: { "@type": "Answer", text: plain(q[2]) } }))
+      .filter((q) => q.name && q.acceptedAnswer.text);
+    if (faq.length) graph.push({ "@type": "FAQPage", mainEntity: faq });
+  }
   const ld = graph.length
     ? `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c")}</script>`
     : "";
@@ -510,6 +540,18 @@ for (const file of readdirSync(join(src, "pages")).filter((f) => f.endsWith(".ht
       : "";
   // Pages with animated product screens (data-screen) also load their styles and script.
   const animated = body.includes("data-screen=");
+  // The home page hero (data-chaos) loads its own styles and script.
+  const chaos = body.includes("data-chaos");
+  // The "Any update?" chat demo (data-ask) loads its own styles and script.
+  const ask = body.includes("data-ask");
+  // The cost calculator's pile of chasing messages (data-pile) loads its own styles and script.
+  const pile = body.includes("data-pile");
+  // The before/after slider (data-ba) loads its own styles and script.
+  const ba = body.includes("data-ba");
+  // The Monday morning game (data-sim) loads its own styles and script.
+  const sim = body.includes("data-sim");
+  // The "No more" strip under the home page hero crosses its items out as it scrolls into view.
+  const strip = body.includes("class=\"strip\"");
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -529,7 +571,7 @@ ${meta.noindex ? '<meta name="robots" content="noindex, follow">' : ""}
 <meta property="og:image" content="${tokens.SITE_URL}/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="HYCROS: Every task, lead and hour. One place.">
+<meta property="og:image:alt" content="HYCROS: Know what your team is working on. Without chasing.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#4145D8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
@@ -539,6 +581,12 @@ ${meta.noindex ? '<meta name="robots" content="noindex, follow">' : ""}
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="/css/site.css">
 ${animated ? `<link rel="stylesheet" href="/css/screens.css">
+` : ""}${chaos ? `<link rel="stylesheet" href="/css/chaos.css">
+` : ""}${ask ? `<link rel="stylesheet" href="/css/ask.css">
+` : ""}${pile ? `<link rel="stylesheet" href="/css/pile.css">
+` : ""}${ba ? `<link rel="stylesheet" href="/css/ba.css">
+` : ""}${sim ? `<link rel="stylesheet" href="/css/sim.css">
+` : ""}${strip ? `<link rel="stylesheet" href="/css/strip.css">
 ` : ""}${ld}
 ${stats}
 </head>
@@ -551,6 +599,12 @@ ${body}
 ${current(footer)}
 <script src="/js/site.js" defer></script>
 ${animated ? `<script src="/js/screens.js" defer></script>
+` : ""}${chaos ? `<script src="/js/chaos.js" defer></script>
+` : ""}${ask ? `<script src="/js/ask.js" defer></script>
+` : ""}${pile ? `<script src="/js/pile.js" defer></script>
+` : ""}${ba ? `<script src="/js/ba.js" defer></script>
+` : ""}${sim ? `<script src="/js/sim.js" defer></script>
+` : ""}${strip ? `<script src="/js/strip.js" defer></script>
 ` : ""}</body>
 </html>
 `;
