@@ -414,6 +414,19 @@ function featureLists() {
 const fill = (text) => text.replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => (k in tokens ? tokens[k] : m));
 const read = (path) => readFileSync(join(src, path), "utf8");
 
+// Smaller copies of the screenshots (name-720.webp, name-1080.webp, made by resize-shots.cjs): every <img> of a
+// screenshot gets a srcset of the copies that exist, so a phone or a normal screen downloads the size it shows. The
+// default sizes fit a screenshot in a half-width column; an img that sets its own sizes keeps it.
+const SHOT_SIZES = "(max-width: 940px) calc(100vw - 32px), 680px";
+const shotBase = (process.env.BASE || "").replace(/\/$/, "");
+const srcsets = (text) =>
+  text.replace(/<img\b(?![^>]*\ssrcset=)([^>]*?)\ssrc="\/shots\/([\w-]+)\.webp"([^>]*)>/g, (m, before, name, after) => {
+    const copies = [720, 1080].filter((w) => existsSync(join(src, "public", "shots", `${name}-${w}.webp`)));
+    if (!copies.length) return m;
+    const set = [...copies.map((w) => `${shotBase}/shots/${name}-${w}.webp ${w}w`), `${shotBase}/shots/${name}.webp 1440w`].join(", ");
+    const sizes = /\ssizes=/.test(before + after) ? "" : ` sizes="${SHOT_SIZES}"`;
+    return `<img${before} src="/shots/${name}.webp" srcset="${set}"${sizes}${after}>`;
+  });
 const header = ctas(gate(read("partials/header.html")));
 const footer = ctas(gate(read("partials/footer.html")));
 const features = featureLists();
@@ -453,7 +466,7 @@ for (const file of readdirSync(join(src, "pages")).filter((f) => f.endsWith(".ht
   const meta = JSON.parse(m[1]);
   // A page whose description mentions the trial gives a "noSignupDescription" for while sign-up is closed.
   if (!signupOpen && meta.noSignupDescription) meta.description = meta.noSignupDescription;
-  const body = ctas(gate(raw.slice(m[0].length)));
+  const body = srcsets(ctas(gate(raw.slice(m[0].length))));
   const url = `${tokens.SITE_URL}${meta.path}`;
   const title = meta.path === "/" ? meta.title : `${meta.title} | HYCROS`;
   // Mark the link to the current page in the header and footer.
@@ -576,8 +589,6 @@ ${meta.noindex ? '<meta name="robots" content="noindex, follow">' : ""}
 <meta name="theme-color" content="#4145D8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="/css/site.css">
 ${animated ? `<link rel="stylesheet" href="/css/screens.css">
@@ -649,6 +660,18 @@ if (process.argv.includes("--serve")) {
     ".json": "application/json",
     ".ico": "image/x-icon",
   };
+  // The same headers the host sends (src/public/_headers, the "/*" block), so the content policy is tested locally too.
+  const pageHeaders = {};
+  if (existsSync(join(dist, "_headers"))) {
+    let inAll = false;
+    for (const line of readFileSync(join(dist, "_headers"), "utf8").split(/\r?\n/)) {
+      if (/^\S/.test(line) && !line.startsWith("#")) inAll = line.trim() === "/*";
+      else if (inAll && /^\s+[\w-]+:/.test(line)) {
+        const at = line.indexOf(":");
+        pageHeaders[line.slice(0, at).trim()] = line.slice(at + 1).trim();
+      }
+    }
+  }
   createServer((req, res) => {
     const path = normalize(decodeURIComponent((req.url ?? "/").split("?")[0])).replace(
       /^([/\\])+/,
@@ -658,10 +681,10 @@ if (process.argv.includes("--serve")) {
     if (!file.startsWith(dist)) return res.writeHead(403).end();
     if (existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
     if (!existsSync(file)) {
-      res.writeHead(404, { "content-type": types[".html"] });
+      res.writeHead(404, { ...pageHeaders, "content-type": types[".html"] });
       return res.end(readFileSync(join(dist, "404", "index.html")));
     }
-    res.writeHead(200, { "content-type": types[extname(file)] ?? "application/octet-stream" });
+    res.writeHead(200, { ...pageHeaders, "content-type": types[extname(file)] ?? "application/octet-stream" });
     res.end(readFileSync(file));
-  }).listen(4300, () => console.log("Serving http://localhost:4300"));
+  }).listen(Number(process.env.PORT) || 4300, () => console.log(`Serving http://localhost:${Number(process.env.PORT) || 4300}`));
 }

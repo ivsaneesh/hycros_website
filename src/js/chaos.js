@@ -78,7 +78,7 @@
     el.style.zIndex = String(Math.round(z * 10));
     field.appendChild(el);
     return {
-      el: el, w: el.offsetWidth, h: el.offsetHeight, z: z, far: z < 0.8, swirl: Math.random() < 0.5 ? -1 : 1,
+      el: el, w: 0, h: 0, z: z, far: z < 0.8, swirl: Math.random() < 0.5 ? -1 : 1,
       bx: 0, by: 0, ox: 0, oy: 0, vx: 0, vy: 0, tx: 0, ty: 0,
       sp: rand(0.2, 0.5), ph: rand(0, 6.28), amp: rand(10, 30), rot: rand(-14, 14), delay: Math.random()
     };
@@ -95,8 +95,7 @@
 
   // The logo frame: the open bracket from the HYCROS mark, drawn in pixels around the screen. It is sized to the ring
   // element (the screen plus a margin), and drawn by revealing the line as the sort progresses.
-  function buildRing() {
-    var w = ringSvg.clientWidth, h = ringSvg.clientHeight;
+  function buildRing(w, h) {
     if (!w || !h) return;
     var c = Math.min(34, w * 0.12);
     ringSvg.setAttribute("viewBox", "0 0 " + w + " " + h);
@@ -113,10 +112,14 @@
     fy = frame.offsetTop;
     fw = frame.offsetWidth;
     fh = frame.offsetHeight;
-    buildRing();
+    // all the reads first, then the writes, so the browser lays the page out once
+    var rw = ringSvg.clientWidth, rh = ringSvg.clientHeight;
     frags.forEach(function (f) {
       f.w = f.el.offsetWidth;
       f.h = f.el.offsetHeight;
+    });
+    buildRing(rw, rh);
+    frags.forEach(function (f) {
       if (!f.temp) place(f);
     });
   }
@@ -271,6 +274,8 @@
   function ping(x, y) {
     var f = make(PINGS[Math.floor(Math.random() * PINGS.length)], Math.random() < 0.5 ? "chat" : "dark");
     f.temp = true;
+    f.w = f.el.offsetWidth;
+    f.h = f.el.offsetHeight;
     f.born = performance.now();
     f.bx = x - f.w / 2;
     f.by = y - f.h / 2;

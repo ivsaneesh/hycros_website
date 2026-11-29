@@ -40,6 +40,10 @@ Pages expect these files in `src/public/shots/` (WebP, 1440x900): `dashboard`, `
 `people`, `reports`. A missing file shows a marked "Product screenshot goes here" box, so the site never shows a broken image.
 Capture them from a demo company, never from real customer data.
 
+After capturing, run `HYCROS_REPO=<hycros checkout> node resize-shots.cjs`. It writes `name-720.webp` and `name-1080.webp` next to
+each screenshot, and the build gives every screenshot `<img>` a `srcset` of them, so phones and normal screens download a smaller file.
+Re-run it whenever a screenshot changes, or the old copies keep showing.
+
 ### Animated screens
 
 On the home page each screenshot is played as a short animated scene: a live copy of that screen drawn in HTML and CSS
@@ -121,6 +125,9 @@ is the home-screen icon. When `og.svg` changes, re-render the PNG at 1200x630, f
 `chrome --headless --hide-scrollbars --window-size=1200,630 --screenshot=og.png og.svg`.
 
 ## Deploy
+
+Security headers (CSP, HSTS, X-Frame-Options, COOP) for the live site are in `src/public/_headers`, which Cloudflare reads from `dist/`.
+`node build.mjs --serve` sends the same headers (`PORT=4301` picks another port). Keep the CSP in `deploy/marketing-site.sh` in step with it.
 
 `deploy/marketing-site.sh` builds the site, serves it on nginx at the marketing domain, and publishes only the sign-up pages of the
 Platform Admin service on a second domain (the console stays private), with a CSP that allows Cloudflare Turnstile and HTTPS from

@@ -781,7 +781,7 @@ figure.shot img {
 }
 .secpanel .row {
   display: grid;
-  grid-template-columns: 110px minmax(0, 1fr) auto;
+  grid-template-columns: 110px minmax(0, 1fr);
   gap: 4px 16px;
   align-items: center;
   padding: 15px 20px;
@@ -797,10 +797,14 @@ figure.shot img {
 .secpanel dd {
   margin: 0;
   font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 @media (max-width: 520px) {
   .secpanel .row {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
   }
   .secpanel dt {
     grid-column: 1 / -1;

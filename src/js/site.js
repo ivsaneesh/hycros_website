@@ -272,9 +272,11 @@
       },
       { rootMargin: "0px 0px -8% 0px" }
     );
-    items.forEach(function (el) {
-      // anything already on screen at load stays put; only what is further down animates in
-      if (el.getBoundingClientRect().top < window.innerHeight) return;
+    // anything already on screen at load stays put; only what is further down animates in. All positions are read
+    // before any class is added, so the page is laid out once.
+    var vh = window.innerHeight;
+    var below = items.filter(function (el) { return el.getBoundingClientRect().top >= vh; });
+    below.forEach(function (el) {
       // cards in one row arrive one after another
       var sibs = Array.prototype.filter.call(el.parentNode.children, function (c) { return items.indexOf(c) >= 0; });
       el.style.setProperty("--rd", Math.min(4, sibs.indexOf(el)) * 90 + "ms");

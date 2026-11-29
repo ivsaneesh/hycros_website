@@ -4,8 +4,23 @@
     {
       "name": "hycros-site",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["build.mjs", "--serve"],
+      "runtimeArgs": [
+        "build.mjs",
+        "--serve"
+      ],
       "port": 4300
+    },
+    {
+      "name": "hycros-site-alt",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "build.mjs",
+        "--serve"
+      ],
+      "env": {
+        "PORT": "4301"
+      },
+      "port": 4301
     }
   ]
 }

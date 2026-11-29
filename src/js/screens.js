@@ -635,11 +635,10 @@
     fig.appendChild(this.stage);
     fig.classList.add("s-anim");
 
-    var fit = function () {
-      self.stage.style.setProperty("--s", String(self.stage.clientWidth / W));
-    };
-    new ResizeObserver(fit).observe(this.stage);
-    fit();
+    // The observer also fires once when it starts, after layout, so there is no first call that would force a layout.
+    new ResizeObserver(function (entries) {
+      self.stage.style.setProperty("--s", String(entries[entries.length - 1].contentRect.width / W));
+    }).observe(this.stage);
     document.addEventListener("visibilitychange", function () {
       self.update();
     });
