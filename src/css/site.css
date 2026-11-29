@@ -367,11 +367,16 @@ p {
   color: var(--hero);
   padding: 0 0.12em;
   border-radius: 0.12em;
-  /* inline (not inline-block) so the white box hugs each wrapped line
-     instead of stretching to the full column width */
-  display: inline;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
+  display: inline-block;
+  transform: rotate(-1.2deg);
+  /* keep the phrase on one line: if it wraps, an inline-block stretches to
+     the full column width and leaves empty white beside the first word */
+  white-space: nowrap;
+}
+@media (max-width: 359px) {
+  .hero h1 em {
+    white-space: normal;
+  }
 }
 .hero .lede {
   color: var(--hero-mute);
