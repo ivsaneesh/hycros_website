@@ -678,15 +678,16 @@ figure.shot img {
 /* timeline */
 .days {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  /* 7 steps by default; a shorter strip sets --steps and --steps-edge (where the line starts and ends) inline. */
+  grid-template-columns: repeat(var(--steps, 7), minmax(0, 1fr));
   margin-top: 44px;
   position: relative;
 }
 .days::before {
   content: "";
   position: absolute;
-  left: 4%;
-  right: 4%;
+  left: var(--steps-edge, 4%);
+  right: var(--steps-edge, 4%);
   top: 19px;
   height: 2px;
   background: var(--border2);

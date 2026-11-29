@@ -63,6 +63,16 @@ When the product's look or the demo data changes, update the matching scene in `
   page stores the version of the terms each person accepted (`TERMS_VERSION` in `platform-admin/src/signup/signup.ts`
   in the product repository); bump it whenever the terms or privacy text changes.
 - Point `signupUrl` at the platform-admin sign-up page and `appUrl` at the product.
+
+### Sign-up closed (sales-led mode)
+
+While the product servers are not ready, `"signupOpen": false` in `site.config.json` turns self-serve sign-up off
+without deleting it. Every free-trial button becomes **Book a demo** (to `demoUrl`, or the contact page when that is
+empty), the Sign in links and the after-trial offer are hidden, and trial wording is swapped for sales wording.
+Pages mark the two versions with `<!--if-signup-->…<!--/if-signup-->` and `<!--if-no-signup-->…<!--/if-no-signup-->`.
+A trial button can name its sales label with `data-sales-label="…"`, and a page can give a `noSignupDescription`.
+Set `demoUrl` or `contactEmail` (the build warns if neither is set). To bring the trial back, set `"signupOpen": true`;
+`SIGNUP_OPEN=1 node build.mjs` previews that for one build.
 - In Platform Admin → Plans, create the plans with the codes `starter` and `pro` (the same keys as `prices` here) and
   a monthly and yearly price in each currency. The yearly price is the discounted monthly price times 12.
 - Build for release with `PLANS_URL=https://<sign-up domain>/api/signup/plans node build.mjs`. The build then stops if
