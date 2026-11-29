@@ -161,6 +161,51 @@ const tokens = {
       ? `Save ${config.annualDiscountPercent}% with yearly billing`
       : "Save with yearly billing",
 };
+// The client list on the home page: customers who agreed to be named ("customers" in site.config.json), one card each,
+// then a "your team next" card. Only facts go here (name, site, team size, since when). "logo" is an optional wordmark
+// under src/public (shown on a white plate, so it reads in dark mode too, with the name kept for screen readers);
+// without one the name is shown next to its first letter. An empty list leaves the whole section off.
+const customers = config.customers ?? [];
+const host = (u) => {
+  try {
+    return new URL(u).host.replace(/^www\./, "");
+  } catch {
+    return u;
+  }
+};
+tokens.CLIENTS = customers.length
+  ? ctas(`<section class="band soft" id="clients" aria-labelledby="clients-h">
+  <div class="wrap">
+    <span class="eyebrow">Our clients</span>
+    <h2 class="h2" id="clients-h" style="margin: 12px 0 12px; max-width: 20ch">Teams that run their work on HYCROS.</h2>
+    <p class="lede">The organisations that already plan projects, track time and manage people with HYCROS.</p>
+    <ul class="clients">${customers
+      .map((c) => {
+        const facts = [c.people ? `${c.people} people` : "", c.since ? `Client since ${escape(c.since)}` : ""].filter(Boolean);
+        const head = c.logo
+          ? `<div class="client-logo"><img src="${escape(c.logo)}" alt="" loading="lazy"></div>
+        <h3 class="sr">${escape(c.name)}</h3>`
+          : `<div class="client-mark"><span aria-hidden="true">${escape(c.name.trim()[0] ?? "?")}</span></div>
+        <h3>${escape(c.name)}</h3>`;
+        return `
+      <li class="client">
+        ${head}
+        ${facts.length ? `<p class="client-facts">${facts.map((f) => `<span>${f}</span>`).join("")}</p>` : ""}
+        ${c.url ? `<a class="client-link" href="${escape(c.url)}" target="_blank" rel="noopener">${escape(host(c.url))} <span aria-hidden="true">↗</span></a>` : ""}
+      </li>`;
+      })
+      .join("")}
+      <li class="client next">
+        <div class="client-mark"><span aria-hidden="true">+</span></div>
+        <h3>Your team next</h3>
+        <p class="client-facts"><span>Free onboarding call</span><span>Set up with you</span></p>
+        <a class="btn primary" href="${escape(tokens.SIGNUP_URL)}" data-trial>Start free trial</a>
+      </li>
+    </ul>
+  </div>
+</section>`)
+  : "";
+
 // The free plan after the trial (product decision D45): with up to N people, keep using the basic (Starter) features
 // free for M months; with more people the workspace becomes read-only until a plan is chosen. Set "afterTrialOffer" to
 // null in site.config.json to take it off every page; each token below is then empty.
