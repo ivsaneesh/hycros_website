@@ -1,9 +1,9 @@
-<!--{"title":"HYCROS | Project and people management for any team","description":"Project and people management for any team. Tasks, time, leave and sales enquiries in one place. Try HYCROS free for 7 days, no card needed.","path":"/"}-->
+<!--{"title":"HYCROS | Project and people management for any team","description":"Project and people management for any team. Tasks, time, leave and sales enquiries in one place. Try HYCROS free for 7 days, no card needed.","noSignupDescription":"Project and people management for any team. Tasks, time, leave and sales enquiries in one place. Book a demo and get a free onboarding call.","path":"/"}-->
 <section class="hero">
   <div class="wrap">
     <div class="copy">
       <span class="eyebrow">Project and people management for any team</span>
-      <h1>Know what your team is working on. <em>Without chasing.</em></h1>
+      <h1>Know what your team is working on.<br> <em>Without chasing.</em></h1>
       <p class="lede">
         Any team that runs projects and manages people can use HYCROS. It brings projects, tasks,
         time, leave and sales enquiries into one place, so you see progress at a glance, spot
@@ -14,7 +14,7 @@
         <a class="btn ghost lg" href="#pricing">See plans</a>
       </div>
       <div class="fine">
-        {{OFFER_HERO}}<span>No card needed</span><span>Cancel anytime</span><span>Free onboarding call</span>
+        <!--if-signup-->{{OFFER_HERO}}<span>No card needed</span><span>Cancel anytime</span><span>Free onboarding call</span><!--/if-signup--><!--if-no-signup--><span class="hot">Free onboarding call</span><span>Priced per person</span><span>Cancel anytime</span><!--/if-no-signup-->
       </div>
     </div>
     <div class="frame">
@@ -50,11 +50,13 @@
     <dl class="statrow">
       <div><dt>{{FEATURE_COUNT}}</dt><dd>features in one subscription</dd></div>
       <div><dt>{{FEATURE_GROUPS}}</dt><dd>areas to switch on as you grow</dd></div>
-      <div><dt>7 days</dt><dd>free trial, no card asked for</dd></div>
+      <!--if-signup--><div><dt>7 days</dt><dd>free trial, no card asked for</dd></div><!--/if-signup--><!--if-no-signup--><div><dt>Free</dt><dd>onboarding call for every new customer</dd></div><!--/if-no-signup-->
       <div><dt>3</dt><dd>ways to work: web, Windows and Android</dd></div>
     </dl>
   </div>
 </section>
+
+{{CLIENTS}}
 
 <section class="band" id="tour">
   <div class="wrap">
@@ -375,6 +377,7 @@
   </div>
 </section>
 
+<!--if-signup-->
 <section class="band" id="days">
   <div class="wrap">
     <span class="eyebrow">Free trial</span>
@@ -420,6 +423,40 @@
     </div>
   </div>
 </section>
+<!--/if-signup--><!--if-no-signup-->
+<section class="band" id="start">
+  <div class="wrap">
+    <span class="eyebrow">Getting started</span>
+    <h2 class="h2" style="margin: 12px 0 12px; max-width: 18ch">
+      From first call to working team.
+    </h2>
+    <p class="lede">
+      We set HYCROS up with you, so your team starts on a workspace that already fits how you work.
+    </p>
+    <div class="days" style="--steps: 4; --steps-edge: 12.5%">
+      <div class="day">
+        <div class="n">1</div>
+        <b>Demo</b><span>See HYCROS with your kind of work.</span>
+      </div>
+      <div class="day">
+        <div class="n">2</div>
+        <b>Plan</b><span>Pick Starter, Pro or Enterprise.</span>
+      </div>
+      <div class="day">
+        <div class="n">3</div>
+        <b>Set up</b><span>Departments, checklists and people, on a free onboarding call.</span>
+      </div>
+      <div class="day end">
+        <div class="n">4</div>
+        <b>Go</b><span>Your team works in HYCROS from the first week.</span>
+      </div>
+    </div>
+    <div style="margin-top: 40px">
+      <a class="btn primary lg" href="{{SIGNUP_URL}}" data-trial>Book a demo</a>
+    </div>
+  </div>
+</section>
+<!--/if-no-signup-->
 
 <section class="band" id="security">
   <div class="wrap">
@@ -478,10 +515,10 @@
   <div class="wrap">
     <span class="eyebrow">Pricing</span>
     <h2 class="h2" style="margin: 12px 0 12px; max-width: 18ch">
-      Start free. Choose a plan when you are ready.
+      <!--if-signup-->Start free. Choose a plan when you are ready.<!--/if-signup--><!--if-no-signup-->Simple pricing, per person.<!--/if-no-signup-->
     </h2>
     <p class="lede">
-      Plans are priced per person. The trial includes every Pro feature for 7 days.{{OFFER_LINE}} {{ANNUAL_NOTE}}.
+      Plans are priced per person.<!--if-signup--> The trial includes every Pro feature for 7 days.{{OFFER_LINE}}<!--/if-signup--> {{ANNUAL_NOTE}}.
     </p>
     {{CURRENCY_PICKER}}
     {{OFFER_BANNER}}
@@ -495,7 +532,7 @@
           <li>Timesheets and timers</li>
           <li>Project boards and sprints</li>
         </ul>
-        <a class="btn" href="{{SIGNUP_URL}}" data-trial data-plan="starter">Start with Starter</a>
+        <a class="btn" href="{{SIGNUP_URL}}" data-trial data-plan="starter" data-sales-label="Get Starter">Start with Starter</a>
       </div>
       <div class="plan hl">
         <span class="eyebrow">Most teams</span>
@@ -508,7 +545,7 @@
           <li>Leave and attendance</li>
           <li>Process checks and sign-off</li>
         </ul>
-        <a class="btn primary" href="{{SIGNUP_URL}}" data-trial data-plan="pro">Start with Pro</a>
+        <a class="btn primary" href="{{SIGNUP_URL}}" data-trial data-plan="pro" data-sales-label="Get Pro">Start with Pro</a>
       </div>
       <div class="plan">
         <h3 style="font-size: 24px">Enterprise</h3>
@@ -523,9 +560,9 @@
       </div>
     </div>
     <ul class="assure">
-      <li>7-day free trial</li>
+      <!--if-signup--><li>7-day free trial</li>
       {{OFFER_ASSURE}}
-      <li>No card to start</li>
+      <li>No card to start</li><!--/if-signup-->
       <li>Cancel anytime</li>
       <li>Free onboarding call</li>
     </ul>
@@ -538,6 +575,13 @@
 <section class="band" id="faq">
   <div class="wrap" style="max-width: 800px">
     <h2 class="h2" style="margin-bottom: 18px">Questions</h2>
+    <!--if-no-signup--><details>
+      <summary>How do we get started?</summary>
+      <p>
+        Book a demo. We walk you through HYCROS using your kind of work, help you choose a plan, and
+        set up your workspace with you on a free onboarding call.
+      </p>
+    </details><!--/if-no-signup--><!--if-signup-->
     <details>
       <summary>Do I need a card to start?</summary>
       <p>No. Sign up with your work email, confirm it and your workspace is ready.</p>
@@ -559,6 +603,7 @@
         plan is chosen within 14 more days, the workspace is suspended. Your data is kept.
       </p>
     </details>
+    <!--/if-signup-->
     <details>
       <summary>Can I cancel?</summary>
       <p>
@@ -613,12 +658,14 @@
 
 <section class="band" style="padding-top: 0">
   <div class="wrap">
-    <div class="final">
+    <div class="final"><!--if-signup-->
       <h2>Your team could be working in HYCROS this afternoon.</h2>
-      <p>7 days free. No card. Cancel anytime.</p>
+      <p>7 days free. No card. Cancel anytime.</p><!--/if-signup--><!--if-no-signup-->
+      <h2>See HYCROS with your own kind of work.</h2>
+      <p>A short walk-through with our team, and a free onboarding call when you start.</p><!--/if-no-signup-->
       <div class="cta-row" style="justify-content: center">
         <a class="btn white lg" href="{{SIGNUP_URL}}" data-trial>Start free trial</a>
-        <a class="btn ghost lg" href="/contact/">Book a free onboarding call</a>{{DEMO_BTN}}
+        <!--if-signup--><a class="btn ghost lg" href="/contact/">Book a free onboarding call</a>{{DEMO_BTN}}<!--/if-signup--><!--if-no-signup--><a class="btn ghost lg" href="#pricing">See plans</a><!--/if-no-signup-->
       </div>
     </div>
   </div>

@@ -2,8 +2,18 @@
   "siteUrl": "https://hycros.com",
   "appUrl": "https://app.hycros.com",
   "signupUrl": "https://signup.hycros.com/signup",
+  "signupOpen": false,
   "demoUrl": "",
-  "contactEmail": "",
+  "contactEmail": "support@hycros.com",
+  "customers": [
+    {
+      "name": "Succeed Technologies",
+      "url": "https://succeedtech.com/",
+      "logo": "/clients/succeedtech.png",
+      "people": 50,
+      "since": "October 2026"
+    }
+  ],
   "prices": {
     "starter": {
       "USD": 5,

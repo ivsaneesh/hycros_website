@@ -93,13 +93,41 @@ const picker = (extraClass = "") =>
 // APP_URL and SIGNUP_URL in the environment override site.config.json for one build, for a staging or local test of the
 // sign-up path without editing the config (for example SIGNUP_URL=http://127.0.0.1:4100/signup).
 const appUrl = process.env.APP_URL || config.appUrl;
+// Self-serve sign-up switch. "signupOpen": false in site.config.json (or SIGNUP_OPEN=0 for one build) turns the free
+// trial off everywhere without deleting it, for while the product servers are not ready:
+//  - every trial link (data-trial) becomes a "Book a demo" link to demoUrl, or to the contact page when that is empty.
+//    The button's new label is its data-sales-label, else "Book a demo" when the old one talks about a trial or
+//    starting free, else the old label;
+//  - <!--if-signup-->...<!--/if-signup--> blocks are dropped and <!--if-no-signup-->...<!--/if-no-signup--> blocks shown
+//    (pages and the header and footer), so trial wording such as "7 days free, no card" disappears;
+//  - the after-trial offer (afterTrialOffer) is left off every page.
+// Set it back to true (or remove it) to bring the trial back exactly as it was.
+const signupOpen = process.env.SIGNUP_OPEN ? process.env.SIGNUP_OPEN !== "0" : config.signupOpen !== false;
+const salesUrl = config.demoUrl || "/contact/";
+const gate = (text) =>
+  text
+    .replace(signupOpen ? /<!--if-no-signup-->[\s\S]*?<!--\/if-no-signup-->/g : /<!--if-signup-->[\s\S]*?<!--\/if-signup-->/g, "")
+    .replace(/<!--\/?if-(no-)?signup-->/g, "");
+const ctas = (text) =>
+  text.replace(/<a\b([^>]*\sdata-trial\b[^>]*)>([\s\S]*?)<\/a>/g, (m, attrs, label) => {
+    const custom = attrs.match(/\sdata-sales-label="([^"]*)"/);
+    attrs = attrs.replace(/\sdata-sales-label="[^"]*"/, "");
+    if (signupOpen) return `<a${attrs}>${label}</a>`;
+    const next = custom ? custom[1] : /trial|free|start|7 days/i.test(label) ? "Book a demo" : label;
+    attrs = attrs
+      .replace(/\sdata-trial\b/, " data-demo")
+      .replace(/\sdata-plan="[^"]*"/, "")
+      .replace(/href="[^"]*"/, `href="${escape(salesUrl)}"${config.demoUrl ? ' target="_blank" rel="noopener"' : ""}`);
+    return `<a${attrs}>${next}</a>`;
+  });
 const tokens = {
   SITE_URL: config.siteUrl.replace(/\/$/, ""),
   APP_URL: appUrl.replace(/\/$/, ""),
   APP_HOST: new URL(appUrl).host,
   SIGNUP_URL: process.env.SIGNUP_URL || config.signupUrl,
   // "Book a demo": a calendar link set as demoUrl in site.config.json. Empty means no button anywhere on the site.
-  DEMO_BTN: config.demoUrl
+  // With sign-up closed the main button already books the demo, so this second one is left out.
+  DEMO_BTN: config.demoUrl && signupOpen
     ? `<a class="btn ghost lg" href="${escape(config.demoUrl)}" target="_blank" rel="noopener" data-demo>Book a demo</a>`
     : "",
   DEMO_CARD: config.demoUrl
@@ -133,10 +161,55 @@ const tokens = {
       ? `Save ${config.annualDiscountPercent}% with yearly billing`
       : "Save with yearly billing",
 };
+// The client list on the home page: customers who agreed to be named ("customers" in site.config.json), one card each,
+// then a "your team next" card. Only facts go here (name, site, team size, since when). "logo" is an optional wordmark
+// under src/public (shown on a white plate, so it reads in dark mode too, with the name kept for screen readers);
+// without one the name is shown next to its first letter. An empty list leaves the whole section off.
+const customers = config.customers ?? [];
+const host = (u) => {
+  try {
+    return new URL(u).host.replace(/^www\./, "");
+  } catch {
+    return u;
+  }
+};
+tokens.CLIENTS = customers.length
+  ? ctas(`<section class="band soft" id="clients" aria-labelledby="clients-h">
+  <div class="wrap">
+    <span class="eyebrow">Our clients</span>
+    <h2 class="h2" id="clients-h" style="margin: 12px 0 12px; max-width: 20ch">Teams that run their work on HYCROS.</h2>
+    <p class="lede">The organisations that already plan projects, track time and manage people with HYCROS.</p>
+    <ul class="clients">${customers
+      .map((c) => {
+        const facts = [c.people ? `${c.people} people` : "", c.since ? `Client since ${escape(c.since)}` : ""].filter(Boolean);
+        const head = c.logo
+          ? `<div class="client-logo"><img src="${escape(c.logo)}" alt="" loading="lazy"></div>
+        <h3 class="sr">${escape(c.name)}</h3>`
+          : `<div class="client-mark"><span aria-hidden="true">${escape(c.name.trim()[0] ?? "?")}</span></div>
+        <h3>${escape(c.name)}</h3>`;
+        return `
+      <li class="client">
+        ${head}
+        ${facts.length ? `<p class="client-facts">${facts.map((f) => `<span>${f}</span>`).join("")}</p>` : ""}
+        ${c.url ? `<a class="client-link" href="${escape(c.url)}" target="_blank" rel="noopener">${escape(host(c.url))} <span aria-hidden="true">↗</span></a>` : ""}
+      </li>`;
+      })
+      .join("")}
+      <li class="client next">
+        <div class="client-mark"><span aria-hidden="true">+</span></div>
+        <h3>Your team next</h3>
+        <p class="client-facts"><span>Free onboarding call</span><span>Set up with you</span></p>
+        <a class="btn primary" href="${escape(tokens.SIGNUP_URL)}" data-trial>Start free trial</a>
+      </li>
+    </ul>
+  </div>
+</section>`)
+  : "";
+
 // The free plan after the trial (product decision D45): with up to N people, keep using the basic (Starter) features
 // free for M months; with more people the workspace becomes read-only until a plan is chosen. Set "afterTrialOffer" to
 // null in site.config.json to take it off every page; each token below is then empty.
-const offer = config.afterTrialOffer;
+const offer = signupOpen ? config.afterTrialOffer : null;
 const plural = (n, word) => `${n} ${word}${n === 1 ? "" : "s"}`;
 if (offer) {
   const people = plural(offer.freePeople, "person").replace("persons", "people");
@@ -182,6 +255,10 @@ tokens.CONTACT_EMAIL_LINK = config.contactEmail
 // Settings that must be filled in before launch. The build still runs, but says what is missing.
 const warnings = [];
 if (!config.contactEmail) warnings.push("contactEmail is empty: the contact page shows no address or form.");
+if (!signupOpen && !config.contactEmail && !config.demoUrl)
+  warnings.push(
+    "signupOpen is false and neither demoUrl nor contactEmail is set: every \"Book a demo\" button leads to a contact page with no way to reach you. Set at least one.",
+  );
 for (const plan of ["starter", "pro"]) {
   const missing = currencies.map(([code]) => code).filter((code) => typeof config.prices[plan]?.[code] !== "number");
   if (missing.length)
@@ -321,16 +398,20 @@ function featureLists() {
 const fill = (text) => text.replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => (k in tokens ? tokens[k] : m));
 const read = (path) => readFileSync(join(src, path), "utf8");
 
-const header = read("partials/header.html");
-const footer = read("partials/footer.html");
+const header = ctas(gate(read("partials/header.html")));
+const footer = ctas(gate(read("partials/footer.html")));
 const features = featureLists();
 tokens.FEATURES = features.html;
 tokens.FEATURE_COUNT = String(features.total);
 tokens.FEATURE_GROUPS = String(features.groups);
 tokens.CONTACT_BLOCK =
   tokens.CONTACT_EMAIL === ""
-    ? `<div class="notice"><b>Our contact address is on its way.</b> In the meantime you can <a href="${escape(tokens.SIGNUP_URL)}" data-trial>start a free trial</a> and use <b>Contact support</b> inside the product.</div>`
-    : `<p class="lede" style="margin-bottom:22px">Write to <a href="mailto:${escape(tokens.CONTACT_EMAIL)}"><b>${escape(tokens.CONTACT_EMAIL)}</b></a>, or fill in the form and your email app will open.</p>
+    ? signupOpen
+      ? `<div class="notice"><b>Our contact address is on its way.</b> In the meantime you can <a href="${escape(tokens.SIGNUP_URL)}" data-trial>start a free trial</a> and use <b>Contact support</b> inside the product.</div>`
+      : config.demoUrl
+        ? `<div class="notice"><b>The quickest way to reach us is a demo.</b> <a href="${escape(config.demoUrl)}" target="_blank" rel="noopener" data-demo>Pick a time</a> and we will walk you through HYCROS and answer your questions.</div>`
+        : `<div class="notice"><b>Our contact address is on its way.</b> Please check back soon.</div>`
+    :`<p class="lede" style="margin-bottom:22px">Write to <a href="mailto:${escape(tokens.CONTACT_EMAIL)}"><b>${escape(tokens.CONTACT_EMAIL)}</b></a>, or fill in the form and your email app will open.</p>
 <form class="form" action="mailto:${escape(tokens.CONTACT_EMAIL)}" method="post" enctype="text/plain">
   <label>Your name<input name="name" type="text" autocomplete="name" required></label>
   <label>Work email<input name="email" type="email" autocomplete="email" required></label>
@@ -354,7 +435,9 @@ for (const file of readdirSync(join(src, "pages")).filter((f) => f.endsWith(".ht
       `${file}: the first line must be a <!--{...}--> comment with title, description and path.`,
     );
   const meta = JSON.parse(m[1]);
-  const body = raw.slice(m[0].length);
+  // A page whose description mentions the trial gives a "noSignupDescription" for while sign-up is closed.
+  if (!signupOpen && meta.noSignupDescription) meta.description = meta.noSignupDescription;
+  const body = ctas(gate(raw.slice(m[0].length)));
   const url = `${tokens.SITE_URL}${meta.path}`;
   const title = meta.path === "/" ? meta.title : `${meta.title} | HYCROS`;
   // Mark the link to the current page in the header and footer.
@@ -496,7 +579,7 @@ writeFileSync(
   join(dist, "robots.txt"),
   `User-agent: *\nAllow: /\n\nSitemap: ${tokens.SITE_URL}/sitemap.xml\n`,
 );
-console.log(`Built ${pages.length} pages into ${dist}`);
+console.log(`Built ${pages.length} pages into ${dist}${signupOpen ? "" : " (sign-up closed: trial links book a demo)"}`);
 for (const w of warnings) console.warn(`  Before launch: ${w}`);
 
 if (process.argv.includes("--serve")) {

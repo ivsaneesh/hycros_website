@@ -18,7 +18,7 @@
     <nav aria-label="Company">
       <h2 class="foot-h">Company</h2>
       <a href="/security/">Security</a><a href="/contact/">Contact</a
-      ><a href="{{APP_URL}}">Sign in</a>
+      ><!--if-signup--><a href="{{APP_URL}}">Sign in</a><!--/if-signup-->
     </nav>
     <nav aria-label="Legal">
       <h2 class="foot-h">Legal</h2>
@@ -26,7 +26,7 @@
     </nav>
   </div>
   <div class="wrap foot-base">
-    <span>© {{YEAR}} HYCROS</span><span>7-day free trial{{OFFER_FOOTER}} · No card needed · Cancel anytime</span>
+    <span>© {{YEAR}} HYCROS</span><!--if-signup--><span>7-day free trial{{OFFER_FOOTER}} · No card needed · Cancel anytime</span><!--/if-signup--><!--if-no-signup--><span>Priced per person · Free onboarding call · Cancel anytime</span><!--/if-no-signup-->
   </div>
 </footer>
 <div class="sticky">

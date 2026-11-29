@@ -1,11 +1,13 @@
-<!--{"title":"Pricing and plans","description":"HYCROS plans are priced per person: Starter, Pro and Enterprise. Try every Pro feature free for 7 days with no card, then pay by card. Cancel anytime.","path":"/pricing/"}-->
+<!--{"title":"Pricing and plans","description":"HYCROS plans are priced per person: Starter, Pro and Enterprise. Try every Pro feature free for 7 days with no card, then pay by card. Cancel anytime.","noSignupDescription":"HYCROS plans are priced per person: Starter, Pro and Enterprise. Book a demo, get a free onboarding call, and cancel anytime.","path":"/pricing/"}-->
 <section class="pagehead">
   <div class="wrap">
     <span class="eyebrow">Pricing</span>
-    <h1>Start free. Pay per person when you are ready.</h1>
-    <p class="lede">
+    <!--if-signup--><h1>Start free. Pay per person when you are ready.</h1><!--/if-signup--><!--if-no-signup--><h1>Simple pricing. Pay per person.</h1><!--/if-no-signup-->
+    <p class="lede"><!--if-signup-->
       Try every Pro feature with your team for 7 days. Then pick the plan that fits, monthly or
-      yearly, and cancel whenever you like.{{OFFER_LINE}}
+      yearly, and cancel whenever you like.{{OFFER_LINE}}<!--/if-signup--><!--if-no-signup-->
+      Pick the plan that fits, monthly or yearly, and cancel whenever you like. Not sure which one?
+      Book a demo and we will help you choose.<!--/if-no-signup-->
     </p>
   </div>
 </section>
@@ -26,7 +28,7 @@
           <li>A simple home screen for staff</li>
           <li>Task lists, project boards and sprints</li>
         </ul>
-        <a class="btn" href="{{SIGNUP_URL}}" data-trial data-plan="starter">Start with Starter</a>
+        <a class="btn" href="{{SIGNUP_URL}}" data-trial data-plan="starter" data-sales-label="Get Starter">Start with Starter</a>
       </div>
       <div class="plan hl">
         <span class="eyebrow">Most teams</span>
@@ -44,7 +46,7 @@
           <li>Revenue targets, growth plans and weekly updates</li>
           <li>Department documents and team games</li>
         </ul>
-        <a class="btn primary" href="{{SIGNUP_URL}}" data-trial data-plan="pro">Start with Pro</a>
+        <a class="btn primary" href="{{SIGNUP_URL}}" data-trial data-plan="pro" data-sales-label="Get Pro">Start with Pro</a>
       </div>
       <div class="plan">
         <h2 style="font-size: 26px">Enterprise</h2>
@@ -61,9 +63,9 @@
       </div>
     </div>
     <ul class="assure">
-      <li>7-day free trial</li>
+      <!--if-signup--><li>7-day free trial</li>
       {{OFFER_ASSURE}}
-      <li>No card to start</li>
+      <li>No card to start</li><!--/if-signup-->
       <li>{{ANNUAL_NOTE}}</li>
       <li>Cancel anytime</li>
       <li>Free onboarding call</li>
@@ -74,10 +76,13 @@
     </p>
 
     <h2 class="buy-h">How buying works</h2>
-    <ol class="buysteps">
+    <ol class="buysteps"><!--if-signup-->
       <li><b>Start the free trial</b><span>Set up your workspace and invite the team. No card.</span></li>
       <li><b>Choose a plan in the app</b><span>Pick Starter or Pro, paid monthly or yearly.</span></li>
-      <li><b>Pay securely by card</b><span>Your invoices are kept in your account.</span></li>
+      <li><b>Pay securely by card</b><span>Your invoices are kept in your account.</span></li><!--/if-signup--><!--if-no-signup-->
+      <li><b>Book a demo</b><span>See HYCROS with your kind of work and ask anything.</span></li>
+      <li><b>Choose a plan</b><span>Starter, Pro or Enterprise, paid monthly or yearly.</span></li>
+      <li><b>Free onboarding call</b><span>We set up your workspace and bring your team in.</span></li><!--/if-no-signup-->
     </ol>
   </div>
 </section>
@@ -134,11 +139,15 @@
 
 <section class="band">
   <div class="wrap" style="max-width: 800px">
-    <h2 class="h2" style="margin-bottom: 18px">Pricing questions</h2>
+    <h2 class="h2" style="margin-bottom: 18px">Pricing questions</h2><!--if-signup-->
     <details>
       <summary>What does the free trial include?</summary>
       <p>Everything in Pro, for 7 days, for your whole team. No card is asked for.</p>
-    </details>
+    </details><!--/if-signup--><!--if-no-signup-->
+    <details>
+      <summary>Can we see it before we buy?</summary>
+      <p>Yes. Book a demo and we will walk you through HYCROS using your kind of work.</p>
+    </details><!--/if-no-signup-->
     {{OFFER_FAQ}}
     <details>
       <summary>How do I pay?</summary>
@@ -162,7 +171,7 @@
         does not renew.
       </p>
     </details>
-    <details>
+    <!--if-signup--><details>
       <summary>What if I do not choose a plan after the trial?</summary>
       <p>
         With up to 5 people you keep the basic features (Starter) free for 2 months. With more
@@ -171,7 +180,7 @@
         is chosen. If no plan is chosen within 14 more days, the workspace is suspended. Your data
         is kept, so you can pick a plan later and carry on where you left off.
       </p>
-    </details>
+    </details><!--/if-signup-->
     <details>
       <summary>Can I take my data with me?</summary>
       <p>
@@ -191,12 +200,14 @@
 
 <section class="band" style="padding-top: 0">
   <div class="wrap">
-    <div class="final">
+    <div class="final"><!--if-signup-->
       <h2>Try it with your team.</h2>
-      <p>7 days free. No card. Cancel anytime.</p>
+      <p>7 days free. No card. Cancel anytime.</p><!--/if-signup--><!--if-no-signup-->
+      <h2>See it with your team's work.</h2>
+      <p>A short demo, a free onboarding call, and cancel anytime.</p><!--/if-no-signup-->
       <div class="cta-row" style="justify-content: center">
         <a class="btn white lg" href="{{SIGNUP_URL}}" data-trial>Start free trial</a>
-        <a class="btn ghost lg" href="/contact/">Talk to us</a>{{DEMO_BTN}}
+        <a class="btn ghost lg" href="/contact/">Talk to us</a><!--if-signup-->{{DEMO_BTN}}<!--/if-signup-->
       </div>
     </div>
   </div>

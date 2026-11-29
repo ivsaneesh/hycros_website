@@ -369,6 +369,14 @@ p {
   border-radius: 0.12em;
   display: inline-block;
   transform: rotate(-1.2deg);
+  /* keep the phrase on one line: if it wraps, an inline-block stretches to
+     the full column width and leaves empty white beside the first word */
+  white-space: nowrap;
+}
+@media (max-width: 359px) {
+  .hero h1 em {
+    white-space: normal;
+  }
 }
 .hero .lede {
   color: var(--hero-mute);
@@ -678,15 +686,16 @@ figure.shot img {
 /* timeline */
 .days {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
+  /* 7 steps by default; a shorter strip sets --steps and --steps-edge (where the line starts and ends) inline. */
+  grid-template-columns: repeat(var(--steps, 7), minmax(0, 1fr));
   margin-top: 44px;
   position: relative;
 }
 .days::before {
   content: "";
   position: absolute;
-  left: 4%;
-  right: 4%;
+  left: var(--steps-edge, 4%);
+  right: var(--steps-edge, 4%);
   top: 19px;
   height: 2px;
   background: var(--border2);
@@ -1214,6 +1223,112 @@ mark.todo {
   color: var(--muted);
   font-size: 15px;
   line-height: 1.4;
+}
+/* Client list (home page): one card per named client, then a "your team next" card. */
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.clients {
+  list-style: none;
+  padding: 0;
+  margin: 36px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: 18px;
+}
+.client {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 26px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
+}
+.client:hover {
+  border-color: var(--border2);
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+}
+.client h3 {
+  font-size: 21px;
+}
+/* A white plate behind the logo, so a logo drawn for white pages still reads in dark mode. */
+.client-logo {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  height: 96px;
+  display: grid;
+  place-items: center;
+  padding: 16px 20px;
+}
+.client-logo img {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+}
+.client-mark {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font: 800 22px var(--display);
+}
+.client-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.client-facts span {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  background: var(--soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+.client-link {
+  justify-self: start;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.client-link:hover {
+  text-decoration: underline;
+}
+.client.next {
+  border-style: dashed;
+  border-color: var(--border2);
+  background: transparent;
+}
+.client.next:hover {
+  box-shadow: none;
+  transform: none;
+}
+.client.next .btn {
+  justify-self: start;
+}
+@media (prefers-reduced-motion: reduce) {
+  .client {
+    transition: none;
+  }
+  .client:hover {
+    transform: none;
+  }
 }
 @media (max-width: 760px) {
   .statrow {
