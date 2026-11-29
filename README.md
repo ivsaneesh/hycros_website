@@ -71,8 +71,8 @@ teaser; the client list lives on `/clients/` (set in `customers` in `site.config
 ### Logo
 
 The mark is the product's own: an H in an open frame with two amber dots (`BrandMark` in the product repository, `packages/ui/src/components/BrandMark.tsx`).
-The header and footer draw it inline in the page colours, `favicon.svg` and `apple-touch-icon.png` are the dark tile version (the same as the app's
-`favicon.png`), and `og.svg` draws it in white on the indigo background. Do not redraw it by hand. Note: the Logo section of the product's
+The header and footer draw it inline in the page colours, `favicon.svg` is the same mark with no tile, in ink and indigo (white and light blue on a dark tab bar), `apple-touch-icon.png` is the dark tile version (the same as the app's
+`logo.png`), and `og.svg` draws it in white on the indigo background. Do not redraw it by hand. Note: the Logo section of the product's
 `docs/design/brand-guidelines.html` still describes an older mark (a white H on a blue square) and should be updated to match.
 
 ## Before launch

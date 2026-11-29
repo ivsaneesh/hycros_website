@@ -1,7 +1,9 @@
 /* Home page hero: "chaos to order" (see chaos.css).
-   Status-chasing messages swarm around the blurred product screen on the right. The mouse pushes them away and a click
-   sends one more "any update?". After a few seconds, or as soon as the visitor scrolls on, the messages are pulled
-   into the screen, the counter drops to zero and the real screen comes into focus and plays its story.
+   Status-chasing messages swarm around the blurred product screen on the right. They sit at different depths and drift
+   with the mouse; the mouse also pushes them away and a click sends one more "any update?". After a moment, or as soon
+   as the visitor scrolls on, the messages are pulled into the screen along curved paths, the counter drops to zero, the
+   real screen comes into focus and plays its story, the HYCROS logo frame (an open bracket with two amber dots) draws
+   itself around it, and three answer chips pop on: who has it, how far, when it is due.
    "Replay the chaos" starts it again. Off when reduce motion is on. */
 /* global document, window */
 (function () {
@@ -18,38 +20,61 @@
   var meterLbl = tag.querySelector(".lbl");
   var again = sec.querySelector(".chaos-replay");
   var fig = side.querySelector("figure.shot");
+  var ringSvg = side.querySelector(".chaos-ring");
+  var ringPath = ringSvg.firstElementChild;
 
+  // [text, kind, sender initials, avatar hue]: chat and dark bubbles carry a sender, like a real team chat
   var MESSAGES = [
-    ["any update on the Acme deck??", "chat"], ["pls send your timesheets 🙏🙏", "dark"], ["ask Priya re: invoice!!", "sticky"],
-    ["RE: RE: FW: website status??", "mail"], ["resourcing_FINAL_v7.xlsx", "sheet"], ["did Bluefin ever reply?", "chat"],
-    ["is this done or not??", "dark"], ["can someone check this pls", "chat"], ["@channel who is testing?", "badge"],
-    ["who's off Friday???", "sticky"], ["Following up on my last email…", "mail"], ["Hours_March (DO NOT EDIT).xlsx", "sheet"],
-    ["quick call?", "chat"], ["47 unread", "badge"], ["status?", "dark"], ["who owns this?", "chat"], ["eta?", "dark"],
-    ["Reminder: timesheets overdue", "mail"], ["deadline??", "sticky"], ["just checking in :)", "chat"], ["+1", "dark"],
-    ["sorry, which version?", "chat"], ["leads_FINAL_final.xlsx", "sheet"], ["bump 👆", "dark"]
+    ["any update on the Acme deck??", "chat", "SM", 160], ["pls send your timesheets 🙏🙏", "dark", "HS", 180],
+    ["ask Priya re: invoice!!", "sticky"], ["RE: RE: FW: website status??", "mail"], ["resourcing_FINAL_v7.xlsx", "sheet"],
+    ["did Bluefin ever reply?", "chat", "JT", 300], ["is this done or not??", "dark", "VB", 260],
+    ["can someone check this pls", "chat", "AK", 200], ["@channel who is testing?", "badge"], ["who's off Friday???", "sticky"],
+    ["Following up on my last email…", "mail"], ["Hours_March (DO NOT EDIT).xlsx", "sheet"], ["quick call?", "chat", "LD", 120],
+    ["47 unread", "badge"], ["status?", "dark", "KP", 230], ["who owns this?", "chat", "PN", 20], ["eta?", "dark", "AR", 90],
+    ["Reminder: timesheets overdue", "mail"], ["deadline??", "sticky"], ["just checking in :)", "chat", "MR", 340],
+    ["+1", "dark", "EO", 40], ["sorry, which version?", "chat", "RK", 30], ["leads_FINAL_final.xlsx", "sheet"],
+    ["bump 👆", "dark", "SM", 160]
   ];
   var PINGS = ["any update?", "status?", "eta?", "ping 👋", "is this done?", "quick q", "following up", "bump"];
   var WAIT = 900; // ms of chaos before it sorts itself out
   var SORT = 1000; // ms the sorting takes
+  var DEPTHS = [0.72, 1, 1, 1.18]; // far, middle, middle, near
 
   var frags = [];
   var W = 0, H = 0, fx = 0, fy = 0, fw = 0, fh = 0;
   var mouse = { x: -9999, y: -9999 };
+  var par = { x: 0, y: 0 }; // smoothed mouse position across the screen, -0.5 to 0.5, for the parallax
   var pings = 1284;
   var startAt = 0, sortAt = 0, done = false, live = false, visible = true, last = 0;
+  var ringLen = 0;
 
   function rand(a, b) { return a + Math.random() * (b - a); }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
   function easeIn(t) { return t * t * t; }
   function ease(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
 
-  function make(text, kind) {
+  function make(text, kind, who, hue) {
     var el = document.createElement("div");
     el.className = "frag k-" + kind;
-    el.textContent = text;
+    if (who) {
+      el.classList.add("has-av");
+      var av = document.createElement("span");
+      av.className = "fav";
+      av.textContent = who;
+      av.style.setProperty("--h", hue);
+      var tx = document.createElement("span");
+      tx.textContent = text;
+      el.appendChild(av);
+      el.appendChild(tx);
+    } else {
+      el.textContent = text;
+    }
+    var z = DEPTHS[Math.floor(Math.random() * DEPTHS.length)];
+    if (z < 0.8) el.classList.add("far");
+    el.style.zIndex = String(Math.round(z * 10));
     field.appendChild(el);
     return {
-      el: el, w: el.offsetWidth, h: el.offsetHeight,
+      el: el, w: el.offsetWidth, h: el.offsetHeight, z: z, far: z < 0.8, swirl: Math.random() < 0.5 ? -1 : 1,
       bx: 0, by: 0, ox: 0, oy: 0, vx: 0, vy: 0, tx: 0, ty: 0,
       sp: rand(0.2, 0.5), ph: rand(0, 6.28), amp: rand(10, 30), rot: rand(-14, 14), delay: Math.random()
     };
@@ -64,6 +89,19 @@
     f.ty = fy + rand(0.25, 0.8) * fh - f.h / 2;
   }
 
+  // The logo frame: the open bracket from the HYCROS mark, drawn in pixels around the screen. It is sized to the ring
+  // element (the screen plus a margin), and drawn by revealing the line as the sort progresses.
+  function buildRing() {
+    var w = ringSvg.clientWidth, h = ringSvg.clientHeight;
+    if (!w || !h) return;
+    var c = Math.min(34, w * 0.12);
+    ringSvg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    ringPath.setAttribute("d", "M" + w + " 2H" + c + "L2 " + c + "V" + (h - c) + "L" + c + " " + (h - 2) + "H" + w);
+    ringLen = ringPath.getTotalLength();
+    ringPath.style.strokeDasharray = String(ringLen);
+    ringPath.style.strokeDashoffset = String(done ? 0 : ringLen * (1 - (parseFloat(sec.style.getPropertyValue("--p")) || 0)));
+  }
+
   function measure() {
     W = side.clientWidth;
     H = side.clientHeight;
@@ -71,6 +109,7 @@
     fy = frame.offsetTop;
     fw = frame.offsetWidth;
     fh = frame.offsetHeight;
+    buildRing();
     frags.forEach(function (f) {
       f.w = f.el.offsetWidth;
       f.h = f.el.offsetHeight;
@@ -80,7 +119,7 @@
 
   function build() {
     var n = W < 560 ? 14 : MESSAGES.length;
-    MESSAGES.slice(0, n).forEach(function (m) { frags.push(make(m[0], m[1])); });
+    MESSAGES.slice(0, n).forEach(function (m) { frags.push(make(m[0], m[1], m[2], m[3])); });
   }
 
   function sort() {
@@ -112,6 +151,9 @@
     sec.style.setProperty("--p", p.toFixed(3));
     sec.style.setProperty("--glow", (Math.sin(p * Math.PI) * 1).toFixed(3));
     sec.style.setProperty("--tag", (1 - clamp((s - 0.75) / 0.25, 0, 1)).toFixed(3));
+    // the logo frame draws itself as the screen comes into focus, and the amber dots land at its ends
+    if (ringLen) ringPath.style.strokeDashoffset = (ringLen * (1 - p)).toFixed(1);
+    sec.style.setProperty("--dotS", clamp((p - 0.9) / 0.1, 0, 1).toFixed(2));
 
     if (!sortAt && Math.random() < dt / 380) pings += 1 + Math.floor(Math.random() * 3);
     var shown = Math.round(pings * (1 - ease(clamp(s / 0.7, 0, 1))));
@@ -121,6 +163,12 @@
       tag.classList.toggle("zero", zero);
       meterLbl.textContent = zero ? "status pings needed" : "status pings this week";
     }
+
+    // parallax: near messages drift further than far ones as the mouse crosses the screen
+    var pxT = mouse.x > -9000 && W ? mouse.x / W - 0.5 : 0;
+    var pyT = mouse.y > -9000 && H ? mouse.y / H - 0.5 : 0;
+    par.x += (pxT - par.x) * 0.07;
+    par.y += (pyT - par.y) * 0.07;
 
     for (var i = 0; i < frags.length; i++) {
       var f = frags[i];
@@ -137,9 +185,9 @@
       f.vy = (f.vy - f.oy * 0.018) * 0.9;
       f.ox += f.vx;
       f.oy += f.vy;
-      var x = ax + f.ox, y = ay + f.oy;
+      var x = ax + f.ox - par.x * 30 * f.z, y = ay + f.oy - par.y * 22 * f.z;
       var rot = f.rot + Math.sin(t * 0.7 + f.ph) * 4 + f.vx * 0.6;
-      var sc = 1, op = 1;
+      var sc = f.z, op = f.far ? 0.8 : 1;
 
       if (f.temp) {
         var age = (now - f.born) / 2400;
@@ -147,13 +195,17 @@
         op = 1 - age * age;
         sc = 0.6 + Math.min(1, age * 6) * 0.4;
       } else if (sortAt) {
-        // each message is pulled into the screen at its own moment
-        var k = easeIn(clamp((s - f.delay * 0.4) / 0.45, 0, 1));
-        x += (f.tx - x) * k;
-        y += (f.ty - y) * k;
+        // each message is pulled into the screen at its own moment, along a curve so they swirl in
+        var lin = clamp((s - f.delay * 0.4) / 0.45, 0, 1);
+        var k = easeIn(lin);
+        var ddx = f.tx - x, ddy = f.ty - y;
+        var len = Math.sqrt(ddx * ddx + ddy * ddy) || 1;
+        var arc = Math.sin(lin * Math.PI) * len * 0.22 * f.swirl;
+        x += ddx * k - (ddy / len) * arc;
+        y += ddy * k + (ddx / len) * arc;
         rot *= 1 - k;
-        sc = 1 - k * 0.85;
-        op = 1 - clamp((k - 0.6) / 0.4, 0, 1);
+        sc = f.z * (1 - k * 0.85);
+        op *= 1 - clamp((k - 0.6) / 0.4, 0, 1);
       }
       f.el.style.opacity = op.toFixed(3);
       f.el.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) rotate(" + rot.toFixed(2) + "deg) scale(" + sc.toFixed(3) + ")";
@@ -162,6 +214,8 @@
     if (s >= 1 && !done) {
       done = true;
       sec.classList.add("done");
+      if (ringLen) ringPath.style.strokeDashoffset = "0";
+      sec.style.setProperty("--dotS", "1");
       // the screen's own story starts from the top now that it can be seen
       if (fig && fig.screenPlayer) fig.screenPlayer.restart();
     }
@@ -214,6 +268,9 @@
     startAt = 0;
     pings = 1284;
     sec.classList.remove("done");
+    sec.style.setProperty("--dotS", "0");
+    sec.style.setProperty("--p", "0");
+    if (ringLen) ringPath.style.strokeDashoffset = String(ringLen);
     if (!frags.length) {
       build();
       measure();
