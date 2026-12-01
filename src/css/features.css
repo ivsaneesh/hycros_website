@@ -1,0 +1,317 @@
+/* The feature showcase on /features/. Without JavaScript this is the plain grouped list (site.css). features.js adds
+   .js to .fs and shows one group at a time: tabs on top, an animated illustration beside the group's features, an
+   "I need this" button on each feature, and a bar at the bottom with the count, price and trial button.
+   Each group has its own hue (--h). */
+
+.fs-end {
+  margin-top: 48px;
+}
+.fs.js .jump {
+  display: none;
+}
+.fs .fgroup {
+  --c: hsl(var(--h, 238) 70% 46%);
+  --c-soft: hsl(var(--h, 238) 85% 55% / 0.09);
+}
+@media (prefers-color-scheme: dark) {
+  .fs .fgroup {
+    --c: hsl(var(--h, 238) 85% 72%);
+    --c-soft: hsl(var(--h, 238) 80% 65% / 0.12);
+  }
+}
+
+/* ---------- Tabs ---------- */
+.fs-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 36px;
+}
+.fs-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px 7px 7px;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.fs-tab i {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-style: normal;
+  font-size: 13px;
+  color: #fff;
+  background: hsl(var(--h) 65% 50%);
+}
+.fs-tab:hover {
+  border-color: hsl(var(--h) 65% 50%);
+}
+.fs-tab[aria-pressed="true"] {
+  border-color: hsl(var(--h) 65% 50%);
+  background: hsl(var(--h) 85% 55% / 0.12);
+}
+.fs-n:empty {
+  display: none;
+}
+.fs-n {
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  font: 700 11px/20px var(--mono);
+  text-align: center;
+  color: #fff;
+  background: #16a34a;
+}
+
+/* ---------- One group ---------- */
+.fs.js .fgroup {
+  margin-top: 0;
+}
+.fs.js .fgroup h2 {
+  font-size: clamp(26px, 3vw, 36px);
+  margin: 0 0 6px;
+}
+.fs.js .fintro {
+  font-size: 17px;
+  margin-bottom: 26px;
+}
+.fs-row {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 36px;
+  align-items: start;
+}
+/* The illustration beside each group (drawn by scenes.js, styled in scenes.css) stays in view while the list scrolls. */
+.fs-media {
+  position: sticky;
+  top: 96px;
+}
+
+.fs.js .flist {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+.fs.js .flist li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 16px;
+  align-items: center;
+  padding: 14px 14px 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface);
+  transition: border-color 0.2s, background 0.2s;
+}
+.fs.js .flist li b,
+.fs.js .flist li span {
+  grid-column: 1;
+}
+.fs.js .flist li b {
+  font-size: 16px;
+}
+.fs.js .flist li span {
+  font-size: 14.5px;
+}
+.fs.js .flist li.need {
+  border-color: #22c55e;
+  background: rgba(34, 197, 94, 0.07);
+}
+.fs-add {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--c);
+  background: transparent;
+  color: var(--c);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.15s;
+}
+.fs-add:hover {
+  background: var(--c-soft);
+}
+.fs-add:active {
+  transform: scale(0.95);
+}
+.fs-add[aria-pressed="true"] {
+  border-color: #16a34a;
+  background: #16a34a;
+  color: #fff;
+}
+
+/* Cards come in one after another when a tab is clicked */
+.fgroup.in .fs-media,
+.fgroup.in .flist li {
+  animation: fs-in 0.4s ease-out both;
+}
+.fgroup.in .flist li:nth-child(2) {
+  animation-delay: 0.04s;
+}
+.fgroup.in .flist li:nth-child(3) {
+  animation-delay: 0.08s;
+}
+.fgroup.in .flist li:nth-child(4) {
+  animation-delay: 0.12s;
+}
+.fgroup.in .flist li:nth-child(n + 5) {
+  animation-delay: 0.16s;
+}
+@keyframes fs-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+/* ---------- The bar at the bottom ---------- */
+.fs-bar {
+  position: fixed;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom, 0px));
+  z-index: 60;
+  width: min(620px, calc(100% - 24px));
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 10px 10px 12px;
+  border-radius: 18px;
+  background: #14163a;
+  color: #fff;
+  box-shadow: 0 20px 50px rgba(11, 13, 36, 0.4);
+  transform: translate(-50%, 160%);
+  transition: transform 0.4s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+.fs-bar.up {
+  transform: translate(-50%, 0);
+}
+.fs-bar.bump .fs-count {
+  animation: fs-bump 0.35s ease;
+}
+@keyframes fs-bump {
+  50% {
+    transform: scale(1.25);
+  }
+}
+.fs-count {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #22c55e;
+  font: 800 17px var(--display);
+}
+.fs-text {
+  flex: 1;
+  min-width: 0;
+  font-size: 13.5px;
+  line-height: 1.35;
+}
+.fs-text > b {
+  display: block;
+  font-size: 15px;
+}
+.fs-text > span {
+  display: block;
+  color: rgba(255, 255, 255, 0.72);
+}
+.fs-text > span b {
+  color: #fff;
+}
+.fs-text [hidden] {
+  display: none;
+}
+.fs-go {
+  flex: none;
+  padding: 11px 18px;
+  border-radius: 999px;
+  background: #fff;
+  color: #14163a;
+  font-weight: 800;
+  font-size: 14px;
+  text-decoration: none;
+}
+.fs-go:hover {
+  background: #e8e9ff;
+}
+body.fs-on .sticky {
+  display: none;
+}
+body.fs-on .fs-end {
+  margin-bottom: 70px;
+}
+.fs-fly {
+  position: fixed;
+  z-index: 70;
+  pointer-events: none;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #16a34a;
+  color: #fff;
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* ---------- Tablets and phones ---------- */
+@media (max-width: 899px) {
+  .fs-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -16px 28px;
+    padding: 2px 16px 6px;
+  }
+  .fs-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .fs-row {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .fs-media {
+    position: relative;
+    top: auto;
+  }
+}
+@media (max-width: 520px) {
+  .fs.js .flist li {
+    grid-template-columns: 1fr;
+    padding: 14px;
+  }
+  .fs-add {
+    grid-column: 1;
+    grid-row: auto;
+    justify-self: start;
+    margin-top: 6px;
+  }
+  .fs-text > span {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fs *,
+  .fs-bar {
+    animation: none !important;
+    transition: none !important;
+  }
+}

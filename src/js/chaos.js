@@ -40,8 +40,8 @@
     ["bump 👆", "dark", "SM", 160]
   ];
   var PINGS = ["any update?", "status?", "eta?", "ping 👋", "is this done?", "quick q", "following up", "bump"];
-  var WAIT = 900; // ms of chaos before it sorts itself out
-  var SORT = 1000; // ms the sorting takes
+  var WAIT = 500; // ms of chaos before it sorts itself out
+  var SORT = 650; // ms the sorting takes
   var DEPTHS = [0.72, 1, 1, 1.18]; // far, middle, middle, near
 
   var frags = [];
@@ -144,18 +144,18 @@
   function playSteps() {
     resetSteps();
     setStep("a");
-    later(function () { side.classList.add("s1", "cur-show"); }, 250);
-    later(function () { side.classList.add("cur-go"); }, 450);
-    later(function () { side.classList.add("cur-press"); }, 1500);
+    later(function () { side.classList.add("s1", "cur-show"); }, 150);
+    later(function () { side.classList.add("cur-go"); }, 280);
+    later(function () { side.classList.add("cur-press"); }, 900);
     later(function () {
       side.classList.remove("cur-press", "cur-show");
       setStep("b");
       side.classList.add("s2");
-    }, 1750);
+    }, 1100);
     later(function () {
       setStep("c");
       side.classList.add("s3");
-    }, 3700);
+    }, 2300);
   }
   function showAllSteps() {
     resetSteps();

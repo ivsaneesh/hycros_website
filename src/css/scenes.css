@@ -1,0 +1,761 @@
+/* Miniatures of the HYCROS app (drawn by scenes.js), on the module's colour panel. Colours, type and shapes follow the
+   product's design system ("Still": white surfaces, grey text, one ultramarine accent, red/amber/green for status):
+   primary #4145D8, success #18794E, warning #946200, danger #B42318, info #3B82C7, text #252624, soft text #62665F,
+   border #E2E5EA, soft surface #F6F7FA; 12px-ish corners, soft tinted pills. The panel scales as one piece: sizes are
+   in em on .sc-in, whose font size follows the panel's width. The resting state of every animation is a finished
+   picture, and reduced motion stops them. */
+@property --ring {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+.sc {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  border-radius: 20px;
+  overflow: hidden;
+  container-type: inline-size;
+  background:
+    radial-gradient(circle at 85% 8%, hsl(calc(var(--h) + 35) 85% 72% / 0.45), transparent 45%),
+    linear-gradient(140deg, hsl(var(--h) 62% 54%), hsl(calc(var(--h) + 20) 60% 38%));
+  color: #252624;
+}
+.sc-in {
+  position: absolute;
+  inset: 0;
+  font: 400 2.55cqw/1.35 "Inter", system-ui, sans-serif;
+}
+.sc * {
+  box-sizing: border-box;
+}
+.sc-blob {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+  animation: sc-float 9s ease-in-out infinite;
+}
+.sc-blob.a {
+  width: 42%;
+  left: -12%;
+  top: -14%;
+}
+.sc-blob.b {
+  width: 30%;
+  right: -8%;
+  bottom: -10%;
+  animation-delay: -4s;
+}
+@keyframes sc-float {
+  50% {
+    transform: translate(6%, 8%) scale(1.06);
+  }
+}
+
+/* ---------- App pieces ---------- */
+.ui-win {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  top: 50%;
+  transform: translateY(-50%);
+  padding: 1em 1.15em 1.1em;
+  border-radius: 0.95em;
+  background: #fff;
+  box-shadow: 0 1em 2.6em rgba(12, 14, 40, 0.28);
+}
+.ui-head {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  margin-bottom: 0.75em;
+}
+.ui-head > b {
+  font-size: 1.08em;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.ui-head > :last-child:not(b) {
+  margin-left: auto;
+}
+.ui-sub,
+.ui-meta,
+.ui-k {
+  color: #62665f;
+  font-size: 0.82em;
+}
+.ui-meta {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ui-k b {
+  color: #252624;
+}
+.ui-title {
+  margin: 0 0 0.5em;
+  font-size: 1.28em;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+.ui-mono {
+  font-family: "JetBrains Mono", ui-monospace, monospace;
+}
+.ui-pill {
+  flex: none;
+  display: inline-block;
+  padding: 0.28em 0.7em;
+  border-radius: 999px;
+  font-size: 0.72em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.t-pri {
+  color: #4145d8;
+  background: #eeeeff;
+}
+.t-ok {
+  color: #18794e;
+  background: #ecf8f0;
+}
+.t-warn {
+  color: #946200;
+  background: #fff5db;
+}
+.t-bad {
+  color: #b42318;
+  background: #fff0ee;
+}
+.t-info {
+  color: #2f6fb0;
+  background: #eaf2fa;
+}
+.t-mute {
+  color: #62665f;
+  background: #f3f4f5;
+}
+.ui-av {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.1em;
+  height: 2.1em;
+  border-radius: 50%;
+  font-size: 0.78em;
+  font-weight: 700;
+  color: #fff;
+  background: hsl(var(--a, 238) 62% 38%);
+}
+.ui-row {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  padding: 0.55em 0;
+  border-top: 1px solid #e2e5ea;
+}
+.ui-cell {
+  flex: 1;
+  min-width: 0;
+}
+.ui-cell b {
+  display: block;
+  font-size: 0.92em;
+  font-weight: 600;
+}
+.ui-btns {
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  margin-top: 0.95em;
+}
+.ui-btns .ui-k {
+  margin-left: auto;
+}
+.ui-btn {
+  flex: none;
+  display: inline-block;
+  padding: 0.5em 1em;
+  border-radius: 0.6em;
+  font-size: 0.82em;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff;
+}
+.ui-btn.sm {
+  padding: 0.35em 0.75em;
+  font-size: 0.74em;
+}
+.ui-btn.ok {
+  background: #18794e;
+}
+.ui-btn.warn {
+  background: #946200;
+}
+.ui-btn.pri {
+  background: #4145d8;
+}
+.ui-btn.ghost {
+  color: #252624;
+  background: #fff;
+  box-shadow: inset 0 0 0 1px #c9cdd4;
+}
+.ui-step {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.ui-step i {
+  font-style: normal;
+  color: #858b95;
+}
+.ui-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8em;
+  margin-top: 0.9em;
+}
+.ui-split .ui-k {
+  display: grid;
+}
+.ui-split > div > .ui-k {
+  display: block;
+}
+.ui-split b.ui-mono {
+  display: block;
+  font-size: 1.35em;
+  font-weight: 700;
+}
+.ui-seg {
+  display: inline-flex;
+  gap: 0.2em;
+  padding: 0.22em;
+  margin-bottom: 0.45em;
+  border-radius: 0.65em;
+  background: #f6f7fa;
+  font-size: 0.76em;
+}
+.ui-seg > * {
+  padding: 0.3em 0.75em;
+  border-radius: 0.5em;
+  color: #62665f;
+}
+.ui-seg b {
+  color: #4145d8;
+  background: #eeeeff;
+}
+.ui-seg b span {
+  margin-left: 0.3em;
+  padding: 0 0.45em;
+  border-radius: 999px;
+  color: #fff;
+  background: #4145d8;
+}
+.ui-th {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 0.7fr;
+  padding: 0.45em 0.6em;
+  border-radius: 0.45em;
+  background: #f6f7fa;
+  color: #62665f;
+  font-size: 0.66em;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+.ui-row.ui-grid3 {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr 0.7fr;
+  padding: 0.6em;
+  font-size: 0.88em;
+}
+.ui-row.ui-grid3 > :last-child {
+  justify-self: start;
+}
+.ui-sub + .ui-btn,
+.ui-head .ui-btn {
+  margin-left: auto;
+}
+
+/* Two states in one place (a button that becomes a badge): the second fades in, then it starts again */
+.ui-swap {
+  display: inline-grid;
+  justify-items: start;
+}
+.ui-swap > * {
+  grid-area: 1 / 1;
+  animation: ui-out 6s ease infinite both;
+}
+.ui-swap > .ui-in {
+  animation-name: ui-in;
+}
+@keyframes ui-out {
+  0%,
+  35% {
+    opacity: 1;
+  }
+  40%,
+  92% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes ui-in {
+  0%,
+  35% {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  42% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+  48%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+  96%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Projects: the default flow (Standard lifecycle) ---------- */
+/* One task card with the lifecycle as pills; scenes.js marks done steps (green, ticked), the current step (blue,
+   ringed) and swaps the button for the action that takes the next step. */
+.ui-flowcard {
+  position: relative;
+  margin-bottom: 0.4em;
+  padding: 0.8em 0.85em 0.85em 1em;
+  border: 1px solid #e2e5ea;
+  border-radius: 0.65em;
+  background: #fff;
+  box-shadow: 0 0.35em 1em rgba(12, 14, 40, 0.08);
+}
+.ui-flowcard::before {
+  /* the selected-row rail */
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 0.7em;
+  bottom: 0.7em;
+  width: 0.22em;
+  border-radius: 0 0.2em 0.2em 0;
+  background: #4145d8;
+}
+.ui-flowtop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+}
+.ui-flowtop b {
+  font-size: 1em;
+  font-weight: 700;
+}
+.ui-flowcard > .ui-meta {
+  margin-top: 0.15em;
+}
+.ui-flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3em 0.25em;
+  margin-top: 0.7em;
+}
+.ui-flow i {
+  font-style: normal;
+  font-size: 0.72em;
+  color: #858b95;
+}
+.ui-fs {
+  font-size: 0.64em;
+  transition:
+    background 0.3s,
+    color 0.3s,
+    box-shadow 0.3s;
+}
+.ui-fs.is-done::before {
+  content: "✓ ";
+}
+.ui-fs.is-now {
+  box-shadow: 0 0 0 0.22em rgba(65, 69, 216, 0.16);
+  animation: ui-now 0.45s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.ui-fs.is-now.t-ok {
+  box-shadow: 0 0 0 0.22em rgba(24, 121, 78, 0.16);
+}
+@keyframes ui-now {
+  from {
+    transform: scale(0.8);
+  }
+}
+.ui-flowcard .ui-btns {
+  margin-top: 0.8em;
+}
+.ui-btn.done {
+  color: #18794e;
+  background: #ecf8f0;
+}
+.ui-press {
+  animation: ui-press 1.8s ease-in-out infinite;
+}
+@keyframes ui-press {
+  0%,
+  72% {
+    transform: none;
+  }
+  82% {
+    transform: scale(0.9);
+    filter: brightness(0.9);
+  }
+  92%,
+  100% {
+    transform: none;
+  }
+}
+.ui-btn.done.ui-press {
+  animation: none;
+}
+
+/* ---------- Working now ---------- */
+.ui-ring {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 4em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(#fff 57%, transparent 59%),
+    conic-gradient(#4145d8 calc(var(--ring) * 1%), #e2e5ea 0);
+  animation: ui-ring 6s ease-out infinite;
+}
+.ui-ring b {
+  font-size: 0.78em;
+}
+@keyframes ui-ring {
+  from {
+    --ring: 10;
+  }
+  to {
+    --ring: 62;
+  }
+}
+.ui-tick {
+  animation: ui-tick 1s steps(2) infinite;
+}
+@keyframes ui-tick {
+  50% {
+    opacity: 0.75;
+  }
+}
+.ui-blink {
+  animation: ui-tick 1.4s ease-in-out infinite;
+}
+
+/* ---------- Resource allocation ---------- */
+.sc-chart .ui-cell b {
+  margin-bottom: 0.3em;
+}
+.ui-alloc {
+  display: block;
+  height: 0.5em;
+  border-radius: 1em;
+  background: #eef0f3 !important;
+  overflow: hidden;
+}
+.ui-alloc i {
+  display: block;
+  width: calc(var(--v) * 1%);
+  height: 100%;
+  border-radius: inherit;
+  background: currentColor;
+  transform-origin: left;
+  animation: ui-grow 3s ease-out infinite alternate both;
+  animation-delay: var(--d);
+}
+@keyframes ui-grow {
+  from {
+    transform: scaleX(0.25);
+  }
+}
+.ui-num {
+  width: 2.8em;
+  text-align: right;
+  font-size: 0.85em;
+  font-weight: 700;
+}
+.sc-chart .ui-row .ui-pill {
+  width: 8.8em;
+  text-align: center;
+}
+
+/* ---------- Timesheets ---------- */
+.ui-live {
+  background: #ecf8f0;
+  border-radius: 0.45em;
+  border-top-color: transparent;
+}
+.ui-live b {
+  color: #18794e;
+}
+
+/* ---------- Team calendar ---------- */
+.ui-cal {
+  display: grid;
+  grid-template-columns: 2.2em repeat(5, minmax(0, 1fr));
+  grid-auto-rows: 2.2em;
+  gap: 0.45em 0.3em;
+  align-items: center;
+}
+.ui-cal > b {
+  grid-row: 1;
+  text-align: center;
+  color: #62665f;
+  font-size: 0.72em;
+  font-weight: 700;
+}
+.ui-cal > .ui-av {
+  grid-column: 1;
+}
+.ui-cal > .ui-av:nth-of-type(2) {
+  grid-row: 2;
+}
+.ui-cal > .ui-av:nth-of-type(3) {
+  grid-row: 3;
+}
+.ui-cal > .ui-av:nth-of-type(4) {
+  grid-row: 4;
+}
+.ui-cal .ev {
+  align-self: stretch;
+  display: grid;
+  place-items: center;
+  border-radius: 0.45em;
+  font-style: normal;
+  font-size: 0.72em;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ev.lv {
+  grid-row: 2;
+  background: #2563eb;
+}
+.ev.wfh {
+  grid-row: 3;
+  background: #0891b2;
+}
+.ev.req {
+  grid-row: 4;
+  background: #d97706;
+  animation: ui-tick 1.6s ease-in-out infinite;
+}
+.ev.hol {
+  background: repeating-linear-gradient(135deg, #64748b 0 0.5em, #5b6a80 0.5em 1em);
+  font-size: 0.62em;
+}
+
+/* ---------- Checklist ---------- */
+.ui-check {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+  margin: 0.5em 0 0;
+  font-size: 0.9em;
+  font-weight: 500;
+}
+.ui-check i {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.3em;
+  height: 1.3em;
+  border-radius: 0.3em;
+  border: 0.13em solid #c9cdd4;
+  font-style: normal;
+  font-size: 0.85em;
+  color: transparent;
+  animation: ui-check 6s infinite both;
+  animation-delay: var(--d);
+}
+.ui-check i::after {
+  content: "✓";
+}
+@keyframes ui-check {
+  0%,
+  10% {
+    background: transparent;
+    border-color: #c9cdd4;
+    color: transparent;
+  }
+  16%,
+  92% {
+    background: #4145d8;
+    border-color: #4145d8;
+    color: #fff;
+  }
+  100% {
+    background: transparent;
+    border-color: #c9cdd4;
+    color: transparent;
+  }
+}
+
+/* ---------- Home, My day ---------- */
+.ui-hello {
+  position: absolute;
+  left: 7%;
+  top: 7%;
+  margin: 0;
+  color: #fff;
+  font: 800 1.5em/1.1 "Bricolage Grotesque", "Inter", sans-serif;
+  letter-spacing: -0.02em;
+}
+.ui-stats {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: 7%;
+  display: flex;
+  gap: 0.55em;
+}
+.ui-stats span {
+  flex: 1;
+  padding: 0.55em 0.7em;
+  border-radius: 0.7em;
+  background: rgba(255, 255, 255, 0.94);
+  color: #62665f;
+  font-size: 0.72em;
+}
+.ui-stats b {
+  display: block;
+  color: #252624;
+  font-size: 1.3em;
+  font-weight: 800;
+}
+.ui-ping {
+  animation: ui-ping 1.8s ease-out infinite;
+}
+@keyframes ui-ping {
+  0% {
+    box-shadow: 0 0 0 0 rgba(24, 121, 78, 0.45);
+  }
+  100% {
+    box-shadow: 0 0 0 0.75em rgba(24, 121, 78, 0);
+  }
+}
+
+/* ---------- Wellbeing ---------- */
+.ui-chips {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: 9%;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55em;
+}
+.ui-chip {
+  padding: 0.5em 0.95em;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 0.82em;
+  font-weight: 600;
+  box-shadow: 0 0.5em 1.2em rgba(12, 14, 40, 0.22);
+  animation: ui-chip 6s ease-out infinite both;
+}
+.ui-pop2 {
+  animation-delay: 0.8s;
+}
+@keyframes ui-chip {
+  0%,
+  8% {
+    opacity: 0;
+    transform: translateY(0.8em);
+  }
+  16%,
+  90% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ---------- Modules ---------- */
+.sc-setup .ui-win > .ui-meta {
+  margin: -0.4em 0 0.5em;
+}
+.sc-setup .ui-row {
+  padding: 0.5em 0;
+}
+.ui-switch {
+  position: relative;
+  flex: none;
+  width: 2.3em;
+  height: 1.3em;
+  border-radius: 1em;
+  background: #c9cdd4;
+  animation: ui-tog 6s infinite both;
+  animation-delay: var(--d);
+}
+.ui-switch::after {
+  content: "";
+  position: absolute;
+  left: 0.2em;
+  top: 0.2em;
+  width: 0.9em;
+  height: 0.9em;
+  border-radius: 50%;
+  background: #fff;
+  animation: ui-knob 6s infinite both;
+  animation-delay: var(--d);
+}
+@keyframes ui-tog {
+  0%,
+  12% {
+    background: #c9cdd4;
+  }
+  18%,
+  92% {
+    background: #4145d8;
+  }
+  100% {
+    background: #c9cdd4;
+  }
+}
+@keyframes ui-knob {
+  0%,
+  12% {
+    transform: none;
+  }
+  18%,
+  92% {
+    transform: translateX(1em);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc,
+  .sc * {
+    animation: none !important;
+  }
+  .ui-swap > :not(.ui-in) {
+    opacity: 0;
+  }
+}
+/* The empty corner cell is placed first, so the day names start in the second column. */
+.ui-cal > span:first-child {
+  grid-area: 1 / 1;
+}

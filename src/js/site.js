@@ -244,7 +244,7 @@
      Only with IntersectionObserver and without reduce motion, so nothing is ever left hidden. */
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!calm && "IntersectionObserver" in window) {
-    var sel = ".band .eyebrow, .band .h2, .band > .wrap > .lede, .card, .plan, .compare .col, .statrow > div, .tour .frame, .split2 > *, .secpanel, .final, .client, .day, details, .pagehead + .band .wrap > *";
+    var sel = ".band .eyebrow, .band .h2, .band > .wrap > .lede, .card, .plan, .compare .col, .statrow > div, .tour .scene, .split2 > *, .secpanel, .final, .client, .day, .step, details, .pagehead + .band .wrap > *";
     var items = Array.prototype.filter.call(document.querySelectorAll(sel), function (el) {
       return !el.closest(".hero, .chaos, .reveal");
     });

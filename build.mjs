@@ -173,12 +173,10 @@ const host = (u) => {
     return u;
   }
 };
+// The client cards on /clients/. The page's own header already introduces them, so the section has no heading.
 tokens.CLIENTS = customers.length
-  ? ctas(`<section class="band soft" id="clients" aria-labelledby="clients-h">
+  ? ctas(`<section class="band soft" id="clients" aria-label="Our clients">
   <div class="wrap">
-    <span class="eyebrow">Our clients</span>
-    <h2 class="h2" id="clients-h" style="margin: 12px 0 12px; max-width: 20ch">Teams that run their work on HYCROS.</h2>
-    <p class="lede">The organisations that already plan projects, track time and manage people with HYCROS.</p>
     <ul class="clients">${customers
       .map((c) => {
         const facts = [c.people ? `${c.people} people` : "", c.since ? `Client since ${escape(c.since)}` : ""].filter(Boolean);
@@ -206,8 +204,9 @@ tokens.CLIENTS = customers.length
 </section>`)
   : "";
 
-// A slim line of proof on the home page: who already runs on HYCROS, with a link to the full client page.
-tokens.CLIENT_PROOF = customers.length
+// The slim "Run by teams like" proof line is switched off on request; set SHOW_PROOF_LINE to true to bring it back.
+const SHOW_PROOF_LINE = false;
+tokens.CLIENT_PROOF = SHOW_PROOF_LINE && customers.length
   ? `<section class="proof" aria-label="Clients">
   <div class="wrap">
     <p class="proof-line"><span class="proof-k">Run by teams like</span>${customers
@@ -398,20 +397,53 @@ function featureLists() {
   const jump = `<nav class="chips jump" aria-label="Feature groups">${groups
     .map((g) => `<a class="chip" href="#${g.id}">${escape(g.heading)} <span>${g.items.length}</span></a>`)
     .join("")}</nav>`;
+  // For the feature showcase (src/js/features.js): each group's Bootstrap icon (the one the product's sidebar uses), colour (hue) and the animated illustration
+  // drawn beside its features (the scene names are in features.js).
+  const LOOK = {
+    "Plan and run projects": ["folder2-open", 238, "board"],
+    "Hand out work and see it done": ["check2-square", 160, "task"],
+    "Approvals and sign-off": ["clipboard-check", 28, "approve"],
+    "Reports and insight": ["diagram-3", 280, "chart"],
+    "Time and meetings": ["clock", 198, "timer"],
+    "Leave and attendance": ["calendar3", 42, "calendar"],
+    "People and growth": ["chat-square-text", 330, "updates"],
+    Checklists: ["list-check", 120, "checklist"],
+    "Sales and clients": ["funnel", 8, "pipeline"],
+    "For every employee": ["house", 258, "today"],
+    "Wellbeing and team spirit": ["cup-hot", 350, "wellbeing"],
+    "Setup and control": ["toggles", 215, "setup"],
+  };
   const body = groups
-    .map(
-      (g) =>
-        `<section class="fgroup" id="${g.id}" aria-labelledby="${g.id}-h"><h2 id="${g.id}-h">${escape(g.heading)}</h2><p class="fintro">${escape(g.intro)}</p><ul class="flist">${g.items
-          .map((f) => {
-            const [title, line] = words(f);
-            return `<li><b>${escape(title)}</b><span>${escape(line)}</span></li>`;
-          })
-          .join("")}</ul></section>`,
-    )
+    .map((g) => {
+      const [icon, hue, scene] = LOOK[g.heading] || ["circle", 238, ""];
+      return `<section class="fgroup" id="${g.id}" aria-labelledby="${g.id}-h" data-hue="${hue}" data-scene="${scene}"><span class="fs-icon" hidden><i class="bi bi-${icon}"></i></span><h2 id="${g.id}-h">${escape(g.heading)}</h2><p class="fintro">${escape(g.intro)}</p><ul class="flist">${g.items
+        .map((f) => {
+          const [title, line] = words(f);
+          return `<li><b>${escape(title)}</b><span>${escape(line)}</span></li>`;
+        })
+        .join("")}</ul></section>`;
+    })
     .join("\n");
-  return { html: `${jump}\n${body}`, total, groups: groups.length };
+  return { html: `<div class="fs" data-showcase>${jump}\n${body}</div>`, total, groups: groups.length };
 }
 const fill = (text) => text.replace(/\{\{([A-Z_]+)\}\}/g, (m, k) => (k in tokens ? tokens[k] : m));
+// Icons: the product uses Bootstrap Icons (MIT, data/bi/LICENSE), so the site does too. Write <i class="bi bi-key"></i>
+// in a page and the build swaps in the SVG from data/bi/key.svg, inline (no icon font to load). A missing icon stops
+// the build; copy it from the bootstrap-icons package into data/bi/.
+const biCache = {};
+function biIcons(html) {
+  return html.replace(/<i class="bi bi-([a-z0-9-]+)"><\/i>/g, (m, name) => {
+    if (!(name in biCache)) {
+      const file = join(root, "data", "bi", `${name}.svg`);
+      if (!existsSync(file)) throw new Error(`Icon bi-${name} is used but data/bi/${name}.svg does not exist.`);
+      biCache[name] = readFileSync(file, "utf8")
+        .replace(/\s*\n\s*/g, "")
+        .replace(/ width="16" height="16"/, ' width="1em" height="1em"')
+        .replace(/ class="[^"]*"/, ' class="bi" aria-hidden="true" focusable="false"');
+    }
+    return biCache[name];
+  });
+}
 const read = (path) => readFileSync(join(src, path), "utf8");
 
 // Smaller copies of the screenshots (name-720.webp, name-1080.webp, made by resize-shots.cjs): every <img> of a
@@ -551,8 +583,6 @@ for (const file of readdirSync(join(src, "pages")).filter((f) => f.endsWith(".ht
     config.analytics?.provider === "plausible" && config.analytics.domain
       ? `<script defer data-domain="${escape(config.analytics.domain)}" src="https://plausible.io/js/script.js"></script>`
       : "";
-  // Pages with animated product screens (data-screen) also load their styles and script.
-  const animated = body.includes("data-screen=");
   // The home page hero (data-chaos) loads its own styles and script.
   const chaos = body.includes("data-chaos");
   // The "Any update?" chat demo (data-ask) loads its own styles and script.
@@ -565,6 +595,10 @@ for (const file of readdirSync(join(src, "pages")).filter((f) => f.endsWith(".ht
   const sim = body.includes("data-sim");
   // The "No more" strip under the home page hero crosses its items out as it scrolls into view.
   const strip = body.includes("class=\"strip\"");
+  // The feature showcase (data-showcase, written into {{FEATURES}}) loads its own styles and script.
+  const fx = body.includes("{{FEATURES}}");
+  // The animated illustrations (class="scene" data-scene=…) are shared; the feature showcase draws them too.
+  const scenes = fx || body.includes('class="scene"');
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -591,17 +625,18 @@ ${meta.noindex ? '<meta name="robots" content="noindex, follow">' : ""}
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
 <link rel="stylesheet" href="/css/site.css">
-${animated ? `<link rel="stylesheet" href="/css/screens.css">
-` : ""}${chaos ? `<link rel="stylesheet" href="/css/chaos.css">
+${chaos ? `<link rel="stylesheet" href="/css/chaos.css">
 ` : ""}${ask ? `<link rel="stylesheet" href="/css/ask.css">
 ` : ""}${pile ? `<link rel="stylesheet" href="/css/pile.css">
 ` : ""}${ba ? `<link rel="stylesheet" href="/css/ba.css">
 ` : ""}${sim ? `<link rel="stylesheet" href="/css/sim.css">
 ` : ""}${strip ? `<link rel="stylesheet" href="/css/strip.css">
+` : ""}${scenes ? `<link rel="stylesheet" href="/css/scenes.css">
+` : ""}${fx ? `<link rel="stylesheet" href="/css/features.css">
 ` : ""}${ld}
 ${stats}
 </head>
-<body>
+<body data-page="${escape(meta.path)}">
 <a class="skip" href="#main">Skip to content</a>
 ${current(header)}
 <main id="main">
@@ -609,13 +644,14 @@ ${body}
 </main>
 ${current(footer)}
 <script src="/js/site.js" defer></script>
-${animated ? `<script src="/js/screens.js" defer></script>
-` : ""}${chaos ? `<script src="/js/chaos.js" defer></script>
+${chaos ? `<script src="/js/chaos.js" defer></script>
 ` : ""}${ask ? `<script src="/js/ask.js" defer></script>
 ` : ""}${pile ? `<script src="/js/pile.js" defer></script>
 ` : ""}${ba ? `<script src="/js/ba.js" defer></script>
 ` : ""}${sim ? `<script src="/js/sim.js" defer></script>
 ` : ""}${strip ? `<script src="/js/strip.js" defer></script>
+` : ""}${scenes ? `<script src="/js/scenes.js" defer></script>
+` : ""}${fx ? `<script src="/js/features.js" defer></script>
 ` : ""}</body>
 </html>
 `;
@@ -623,7 +659,7 @@ ${animated ? `<script src="/js/screens.js" defer></script>
   mkdirSync(dirname(out), { recursive: true });
   // BASE=/hycros_website/dist node build.mjs  prefixes root-absolute links, for serving from a subfolder.
   const base = (process.env.BASE || "").replace(/\/$/, "");
-  const filled = fill(html);
+  const filled = biIcons(fill(html));
   writeFileSync(
     out,
     base ? filled.replace(/(href|src)="\/(?!\/)/g, `$1="${base}/`) : filled,
