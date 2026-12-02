@@ -8,6 +8,7 @@
 //
 // Settings (domains, prices, contact email) are in site.config.json. A page starts with one comment holding
 // {"title": "...", "description": "...", "path": "/features/", "noindex": false}.
+import { createHash } from "node:crypto";
 import { createServer } from "node:http";
 import {
   cpSync,
@@ -479,7 +480,7 @@ tokens.CONTACT_BLOCK =
   <label>Work email<input name="email" type="email" autocomplete="email" maxlength="190" required></label>
   <label>Organisation<input name="organisation" type="text" autocomplete="organization" maxlength="160"></label>
   <label>How can we help?<textarea name="message" maxlength="8000" required></textarea></label>
-  <label class="hp" aria-hidden="true">Leave this empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+  <label class="hp" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden">Leave this empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
   <input name="t" type="hidden" value="">
   <button class="btn primary lg" type="submit">Send message</button>
   <p class="form-status" role="status" aria-live="polite" hidden></p>
@@ -667,7 +668,11 @@ ${chaos ? `<script src="/js/chaos.js" defer></script>
   mkdirSync(dirname(out), { recursive: true });
   // BASE=/hycros_website/dist node build.mjs  prefixes root-absolute links, for serving from a subfolder.
   const base = (process.env.BASE || "").replace(/\/$/, "");
-  const filled = biIcons(fill(html));
+  // Our CSS and JS links carry ?v=<content hash>, so a browser holding a cached copy fetches the new file after a deploy.
+  const filled = biIcons(fill(html)).replace(/(href|src)="\/(css|js)\/([\w.-]+\.(?:css|js))"/g, (m, attr, dir, name) => {
+    const file = join(dist, dir, name);
+    return existsSync(file) ? `${attr}="/${dir}/${name}?v=${createHash("sha1").update(readFileSync(file)).digest("hex").slice(0, 10)}"` : m;
+  });
   writeFileSync(
     out,
     base ? filled.replace(/(href|src)="\/(?!\/)/g, `$1="${base}/`) : filled,

@@ -129,6 +129,16 @@ is the home-screen icon. When `og.svg` changes, re-render the PNG at 1200x630, f
 Security headers (CSP, HSTS, X-Frame-Options, COOP) for the live site are in `src/public/_headers`, which Cloudflare reads from `dist/`.
 `node build.mjs --serve` sends the same headers (`PORT=4301` picks another port). Keep the CSP in `deploy/marketing-site.sh` in step with it.
 
+The contact form posts to `/api/contact`, which emails the message to support@hycros.com over SMTP (Zoho):
+
+- **Cloudflare Pages (hycros.com):** `functions/api/contact.js`, a Pages Function. Pages deploys it from the `functions/`
+  folder at the repository root (a Git-connected build, or `wrangler pages deploy dist` run from the root; a drag-and-drop
+  upload of `dist/` leaves it out). Add `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM` as secrets
+  in the Pages project (Settings > Variables and Secrets), and optionally `CONTACT_TO`. For a per-IP limit, add a Cloudflare
+  rate-limiting rule on `/api/contact`.
+- **Locally and on nginx:** `contact-mail.mjs`, which reads the same settings from `.env`. `node build.mjs --serve` serves
+  it; `deploy/marketing-site.sh` runs it as the `hycros-contact` service.
+
 `deploy/marketing-site.sh` builds the site, serves it on nginx at the marketing domain, and publishes only the sign-up pages of the
 Platform Admin service on a second domain (the console stays private), with a CSP that allows Cloudflare Turnstile and HTTPS from
 certbot. Run the script as root on the server, with both domains pointing at it; its header lists the settings. The Platform Admin
