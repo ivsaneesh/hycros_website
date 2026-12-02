@@ -1,11 +1,11 @@
-<!--{"title":"What we solve: status chasing, clutter and lost hours","description":"Four short demos: ask a team for an update, clear the clutter, find an answer on a Monday morning, and see what chasing status costs your team.","path":"/try/"}-->
+<!--{"title":"What we solve: status chasing, clutter and lost hours","description":"Short games and demos: ask a team for an update, clear the clutter, find an answer on a Monday morning, spot who is off, clear an approval rush, rebuild a timesheet from memory, and see what chasing status costs your team.","path":"/try/"}-->
 <section class="pagehead">
   <div class="wrap">
     <span class="eyebrow">What we solve</span>
     <h1>See the problem. Then the fix.</h1>
     <p class="lede">
-      Four short demos of what chasing status feels like, and what it costs. No sign-up, and
-      nothing you do here leaves this page.
+      Short games about the everyday mess of running a team, and what HYCROS does about it. No
+      sign-up, and nothing you do here leaves this page.
     </p>
   </div>
 </section>
@@ -30,7 +30,7 @@
         <span class="eyebrow">Or just open HYCROS</span>
         <div class="ask-task">
           <div class="ask-task-top">
-            <b>Acme pitch deck</b>
+            <b>Organisation pitch deck</b>
             <span class="ask-stage-pill">In review</span>
           </div>
           <div class="ask-bar"><i style="width: 80%"></i></div>
@@ -77,7 +77,7 @@
             <div class="bt"><i>X</i>tracker_FINAL_v7 (2).xlsx</div>
             <div class="grid">
               <span>Task</span><span>Owner</span><span>Status</span>
-              <span>Acme deck</span><span>?</span><span class="r">late??</span>
+              <span>Organisation deck</span><span>?</span><span class="r">late??</span>
               <span>Invoices</span><span>Priya</span><span>maybe</span>
               <span>Timesheets</span><span></span><span class="r">#REF!</span>
               <span>Onboarding</span><span>Jon</span><span>done?</span>
@@ -115,7 +115,7 @@
 <section class="band" id="sim" data-sim hidden>
   <div class="wrap">
     <h2 class="h2" style="margin: 0 0 12px; max-width: 18ch">
-      Monday, 9:04am. Where does the Acme deck stand?
+      Monday, 9:04am. Where does the organisation deck stand?
     </h2>
     <p class="lede">
       Chat, email, spreadsheets and the shared drive are all open. You have 30 seconds to find out
@@ -146,7 +146,7 @@
         <div class="sim-hy">
           <span class="eyebrow">In HYCROS, that took 3 seconds</span>
           <div class="sim-task">
-            <div class="sim-task-top"><b>Acme pitch deck</b><span class="sim-pill">In review</span></div>
+            <div class="sim-task-top"><b>Organisation pitch deck</b><span class="sim-pill">In review</span></div>
             <div class="sim-bar"><i></i></div>
             <div class="sim-task-meta"><span>Ravi K.</span><span>80% done</span><span>Due Thursday</span></div>
           </div>
@@ -160,7 +160,96 @@
   </div>
 </section>
 
-<section class="band soft" id="cost">
+<!-- Three more games (games.js / games.css). Each section stays hidden until the script runs, and each ends on a
+     miniature of the HYCROS screen that fixes the problem (scenes.js). -->
+<section class="band soft" id="leave" data-game="leave" hidden>
+  <div class="wrap">
+    <h2 class="h2" style="margin: 0 0 12px; max-width: 18ch">Who is off on Friday?</h2>
+    <p class="lede">
+      The client demo is on Friday. Everything you need is somewhere in the team chat. Read it, tick
+      everyone who will not be in, and press Done before the clock runs out.
+    </p>
+    <div class="game">
+      <div class="g-start">
+        <button class="btn primary lg g-go" type="button">Start the clock</button>
+        <span class="muted small">25 seconds</span>
+      </div>
+      <div class="g-play" hidden></div>
+      <div class="g-end" hidden aria-live="polite">
+        <div class="g-result"><span class="eyebrow g-kick"></span><h3 class="g-head"></h3><p class="g-sub"></p><ul class="g-list"></ul></div>
+        <div class="g-hy">
+          <span class="eyebrow">In HYCROS: one look at the Team calendar</span>
+          <div class="scene" data-scene="calendar" style="--h: 42"></div>
+          <p class="g-cap">Leave, work from home and holidays sit on one calendar, approved in a click.</p>
+          <div class="cta-row">
+            <a class="btn primary" href="{{SIGNUP_URL}}" data-trial data-sales-label="Book a demo">Start free trial</a>
+            <button class="btn g-again" type="button">Play again</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="rush" data-game="rush" hidden>
+  <div class="wrap">
+    <h2 class="h2" style="margin: 0 0 12px; max-width: 18ch">Approval rush.</h2>
+    <p class="lede">
+      Leave, timesheet edits, deadline changes. The requests keep coming, faster and faster. Approve
+      them before your inbox overflows.
+    </p>
+    <div class="game">
+      <div class="g-start">
+        <button class="btn primary lg g-go" type="button">Open the inbox</button>
+        <span class="muted small">20 seconds, or until 10 are waiting</span>
+      </div>
+      <div class="g-play" hidden></div>
+      <div class="g-end" hidden aria-live="polite">
+        <div class="g-result"><span class="eyebrow g-kick"></span><h3 class="g-head"></h3><p class="g-sub"></p><ul class="g-list"></ul></div>
+        <div class="g-hy">
+          <span class="eyebrow">In HYCROS: one approvals list</span>
+          <div class="scene" data-scene="approve" style="--h: 28"></div>
+          <p class="g-cap">Every decision waiting for you, with the reason attached, and a reminder while anything waits.</p>
+          <div class="cta-row">
+            <a class="btn primary" href="{{SIGNUP_URL}}" data-trial data-sales-label="Book a demo">Start free trial</a>
+            <button class="btn g-again" type="button">Play again</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band soft" id="recall" data-game="recall" hidden>
+  <div class="wrap">
+    <h2 class="h2" style="margin: 0 0 12px; max-width: 18ch">Fill in last Tuesday.</h2>
+    <p class="lede">
+      Month end. Watch Priya's Tuesday play out once, then fill in her timesheet from memory. This is
+      how most timesheets get written.
+    </p>
+    <div class="game">
+      <div class="g-start">
+        <button class="btn primary lg g-go" type="button">Play her Tuesday</button>
+        <span class="muted small">8 seconds to watch, then guess</span>
+      </div>
+      <div class="g-play" hidden></div>
+      <div class="g-end" hidden aria-live="polite">
+        <div class="g-result"><span class="eyebrow g-kick"></span><h3 class="g-head"></h3><p class="g-sub"></p><ul class="g-list"></ul></div>
+        <div class="g-hy">
+          <span class="eyebrow">In HYCROS: timesheets that fill themselves</span>
+          <div class="scene" data-scene="timer" style="--h: 198"></div>
+          <p class="g-cap">People press Start on a task, and the hours are recorded as they work.</p>
+          <div class="cta-row">
+            <a class="btn primary" href="{{SIGNUP_URL}}" data-trial data-sales-label="Book a demo">Start free trial</a>
+            <button class="btn g-again" type="button">Play again</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="cost">
   <div class="wrap">
     <h2 class="h2" style="margin: 0 0 12px; max-width: 18ch">
       What does the chasing cost your team?
@@ -188,7 +277,7 @@
         </div>
         <div class="pile-card" hidden>
           <b>Every update in one place</b>
-          <span class="pile-card-row"><i></i>Acme pitch deck <em>In review · 80%</em></span>
+          <span class="pile-card-row"><i></i>Organisation pitch deck <em>In review · 80%</em></span>
           <span class="pile-card-row"><i></i>March timesheets <em>Approved</em></span>
           <span class="pile-card-row"><i></i>Leave: Arun, Friday <em>On the calendar</em></span>
           <span class="pile-card-note">Status messages needed: <strong>0</strong></span>

@@ -51,7 +51,7 @@
     // My Tasks "Working now" card: stepper, elapsed timer, progress ring, Pause
     task: win(
       "Working now",
-      '<p class="ui-title">Acme pitch deck</p>' +
+      '<p class="ui-title">Organisation pitch deck</p>' +
         '<div class="ui-step">' + pill("In progress", "pri") + "<i>›</i>" + pill("In review", "mute") + "<i>›</i>" + pill("Done", "mute") + "</div>" +
         '<div class="ui-split"><div><span class="ui-k">Elapsed</span><b class="ui-mono ui-tick">00:42:18</b></div>' +
         '<span class="ui-ring" style="--ring:62"><b>62%</b></span></div>' +
@@ -90,7 +90,7 @@
     timer: win(
       "My Timesheets",
       '<div class="ui-th"><span>Project</span><span>Task</span><span>Hours</span></div>' +
-        row('<span>Acme</span><span>Pitch deck</span><b class="ui-mono">2.50</b>', "ui-grid3") +
+        row('<span>Organisation</span><span>Pitch deck</span><b class="ui-mono">2.50</b>', "ui-grid3") +
         row('<span>Bluefin</span><span>Bug fixes</span><b class="ui-mono">1.00</b>', "ui-grid3") +
         row('<span>Internal</span><span>Weekly update</span><b class="ui-mono ui-tick">0.42</b>', "ui-grid3 ui-live") +
         '<div class="ui-btns"><span class="ui-btn ok">▶ Start</span><span class="ui-k">Today <b>3.92 h</b></span></div>',
@@ -135,7 +135,7 @@
     pipeline: win(
       "Leads",
       '<div class="ui-th ui-grid3"><span>Client</span><span>Status</span><span>Response</span></div>' +
-        row("<b>Acme Ltd</b><span>Proposal Sent</span><span class=\"ui-meta\">2 h</span>", "ui-grid3") +
+        row("<b>Your organisation</b><span>Proposal Sent</span><span class=\"ui-meta\">2 h</span>", "ui-grid3") +
         row('<b>Bluefin</b><span class="ui-swap"><span>Negotiation</span>' + pill("Won", "ok", "ui-in") + '</span><span class="ui-meta">1 h</span>', "ui-grid3") +
         row("<b>Nova Retail</b><span>Lead Received</span><span class=\"ui-meta\">—</span>", "ui-grid3"),
       '<span class="ui-btn pri sm">+ New lead</span>'
@@ -146,7 +146,7 @@
       '<p class="ui-hello">Good morning, Priya!</p>' +
       win(
         "Do this next",
-        '<p class="ui-title">Finish the Acme proposal</p>' +
+        '<p class="ui-title">Finish the organisation proposal</p>' +
           '<div class="ui-step">' + pill("Not started", "bad") + pill("High priority", "warn") + "</div>" +
           '<div class="ui-btns"><span class="ui-btn ok ui-ping">▶ Start</span><span class="ui-btn ghost">Open task</span></div>',
         "",

@@ -29,7 +29,7 @@
 
   // [text, kind, sender initials, avatar hue]: chat and dark bubbles carry a sender, like a real team chat
   var MESSAGES = [
-    ["any update on the Acme deck??", "chat", "SM", 160], ["pls send your timesheets 🙏🙏", "dark", "HS", 180],
+    ["any update on the organisation deck??", "chat", "SM", 160], ["pls send your timesheets 🙏🙏", "dark", "HS", 180],
     ["ask Priya re: invoice!!", "sticky"], ["RE: RE: FW: website status??", "mail"], ["resourcing_FINAL_v7.xlsx", "sheet"],
     ["did Bluefin ever reply?", "chat", "JT", 300], ["is this done or not??", "dark", "VB", 260],
     ["can someone check this pls", "chat", "AK", 200], ["@channel who is testing?", "badge"], ["who's off Friday???", "sticky"],

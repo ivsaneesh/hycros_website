@@ -1,7 +1,7 @@
 // Captures the product screenshots the website shows, from a demo company, and saves them as WebP in src/public/shots.
 //
 //   (steps 1-3 run inside the hycros product repository, not here)
-//   1. pnpm --filter @sp/server setup --create --database hycros_screens --company "Acme Corp" --admin-name "Asha Menon" --admin-email asha@acme-demo.test --admin-password "Demo-Pass-2026-Screens!"
+//   1. pnpm --filter @sp/server setup --create --database hycros_screens --company "Your organisation" --admin-name "Asha Menon" --admin-email asha@demo.test --admin-password "Demo-Pass-2026-Screens!"
 //   2. cd server && DB_DATABASE=hycros_screens npx tsx scripts/seed-demo.ts --database hycros_screens
 //   3. API:  DB_DATABASE=hycros_screens SP_SERVER_PORT=4201 SP_REDIS=0 SP_SESSION_DIR=<an existing folder> pnpm --filter @sp/server start
 //      Web:  SP_ORIGIN=http://127.0.0.1:4201 pnpm --filter @sp/web exec vite --port 5180 --strictPort
@@ -23,7 +23,7 @@ const { chromium } = require(
 const fs = require("node:fs");
 
 const BASE = process.env.SHOTS_BASE ?? "http://localhost:5180";
-const EMAIL = process.env.SHOTS_EMAIL ?? "asha@acme-demo.test";
+const EMAIL = process.env.SHOTS_EMAIL ?? "asha@demo.test";
 const PASSWORD = process.env.SHOTS_PASSWORD ?? "Demo-Pass-2026-Screens!";
 const OUT = path.join(__dirname, "src", "public", "shots");
 const only = process.argv[2];

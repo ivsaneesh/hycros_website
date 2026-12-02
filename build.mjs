@@ -599,6 +599,8 @@ for (const file of readdirSync(join(src, "pages")).filter((f) => f.endsWith(".ht
   const fx = body.includes("{{FEATURES}}");
   // The animated illustrations (class="scene" data-scene=…) are shared; the feature showcase draws them too.
   const scenes = fx || body.includes('class="scene"');
+  // The games on /try/ (data-game) load their own styles and script.
+  const games = body.includes("data-game=");
   const html = `<!doctype html>
 <html lang="en">
 <head>
@@ -632,6 +634,7 @@ ${chaos ? `<link rel="stylesheet" href="/css/chaos.css">
 ` : ""}${sim ? `<link rel="stylesheet" href="/css/sim.css">
 ` : ""}${strip ? `<link rel="stylesheet" href="/css/strip.css">
 ` : ""}${scenes ? `<link rel="stylesheet" href="/css/scenes.css">
+` : ""}${games ? `<link rel="stylesheet" href="/css/games.css">
 ` : ""}${fx ? `<link rel="stylesheet" href="/css/features.css">
 ` : ""}${ld}
 ${stats}
@@ -651,6 +654,7 @@ ${chaos ? `<script src="/js/chaos.js" defer></script>
 ` : ""}${sim ? `<script src="/js/sim.js" defer></script>
 ` : ""}${strip ? `<script src="/js/strip.js" defer></script>
 ` : ""}${scenes ? `<script src="/js/scenes.js" defer></script>
+` : ""}${games ? `<script src="/js/games.js" defer></script>
 ` : ""}${fx ? `<script src="/js/features.js" defer></script>
 ` : ""}</body>
 </html>

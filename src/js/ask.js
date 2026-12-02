@@ -13,7 +13,7 @@
   var score = sec.querySelector(".ask-score");
   var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  var QUESTION = "Hey all, any update on the Acme deck?";
+  var QUESTION = "Hey all, any update on the organisation deck?";
   // [initials, name, hue, reply, fake time]; "seen" is a read receipt, not a message
   var REPLIES = [
     ["seen", "", 0, "Seen by 6", "9:05am"],
