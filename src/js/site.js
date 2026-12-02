@@ -285,3 +285,58 @@
     });
   }
 })();
+
+/* Contact form: sends to /api/contact (contact-mail.mjs, which emails support) and shows the answer in place.
+   Without JavaScript the form posts normally and the server redirects back with ?sent=1 or ?error=1. */
+(function () {
+  var form = document.querySelector("form[data-contact]");
+  if (!form) return;
+  var status = form.querySelector(".form-status");
+  var button = form.querySelector("button[type=submit]");
+  var stamp = form.querySelector("input[name=t]");
+  if (stamp) stamp.value = String(Date.now());
+  function show(ok, text) {
+    status.hidden = false;
+    status.className = "form-status " + (ok ? "ok" : "bad");
+    status.textContent = text;
+  }
+  var q = new URLSearchParams(location.search);
+  if (q.has("sent")) show(true, "Thanks, your message has reached us. Our team will contact you within 24 to 48 hours.");
+  else if (q.has("error")) show(false, "Sorry, the message could not be sent. Please try again or email us.");
+  form.addEventListener("submit", function (e) {
+    if (!window.fetch) return;
+    e.preventDefault();
+    var data = {};
+    new FormData(form).forEach(function (v, k) {
+      data[k] = v;
+    });
+    button.disabled = true;
+    button.textContent = "Sending…";
+    status.hidden = true;
+    fetch(form.getAttribute("action"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(data),
+    })
+      .then(function (r) {
+        return r.json().catch(function () {
+          return { ok: false, message: "Sorry, the message could not be sent. Please try again or email us." };
+        });
+      })
+      .then(function (a) {
+        show(a.ok, a.message);
+        if (a.ok) {
+          form.reset();
+          if (window.plausible) window.plausible("Contact sent");
+        }
+      })
+      .catch(function () {
+        show(false, "Sorry, the message could not be sent. Please check your connection and try again.");
+      })
+      .then(function () {
+        button.disabled = false;
+        button.textContent = "Send message";
+        if (stamp) stamp.value = String(Date.now() - 5000);
+      });
+  });
+})();

@@ -26,6 +26,7 @@ die() { printf '\n\033[1;31mERROR:\033[0m %s\n' "$*" >&2; exit 1; }
 : "${EMAIL:?Set EMAIL for the certificate notices}"
 PLATFORM_PORT="${PLATFORM_PORT:-4100}"
 WEB_ROOT="${WEB_ROOT:-/var/www/hycros-marketing}"
+CONTACT_PORT="${CONTACT_PORT:-4310}"
 command -v node >/dev/null || die "node not found."
 command -v nginx >/dev/null || die "nginx not found."
 [[ -f "$CODE_DIR/build.mjs" ]] || die "build.mjs is missing; run this from a hycros_website checkout."
@@ -62,6 +63,15 @@ server {
     add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
 
     location / { try_files \$uri \$uri/ =404; }
+    # The contact form: contact-mail.mjs (the hycros-contact service) emails it to support over SMTP.
+    location = /api/contact {
+        client_max_body_size 32k;
+        limit_except POST { deny all; }
+        proxy_pass http://127.0.0.1:$CONTACT_PORT;
+        proxy_set_header Host \$host;
+        proxy_set_header X-Real-IP \$remote_addr;
+        proxy_set_header X-Forwarded-For \$proxy_add_x_forwarded_for;
+    }
     location ~* \.(?:css|js|webp|svg|png|ico)\$ {
         expires 7d;
         add_header Cache-Control "public";
@@ -69,6 +79,29 @@ server {
     }
 }
 EOF
+
+log "2b/4 Contact form sender (systemd: hycros-contact)"
+[[ -f "$CODE_DIR/.env" ]] || log "Note: $CODE_DIR/.env is missing; the contact form needs the SMTP_* settings in it."
+cat >/etc/systemd/system/hycros-contact.service <<EOF
+[Unit]
+Description=HYCROS website contact form sender
+After=network-online.target
+
+[Service]
+WorkingDirectory=$CODE_DIR
+EnvironmentFile=-$CODE_DIR/.env
+Environment=CONTACT_PORT=$CONTACT_PORT
+ExecStart=$(command -v node) $CODE_DIR/contact-mail.mjs
+Restart=on-failure
+DynamicUser=yes
+ReadOnlyPaths=$CODE_DIR
+
+[Install]
+WantedBy=multi-user.target
+EOF
+systemctl daemon-reload
+systemctl enable --now hycros-contact
+systemctl restart hycros-contact
 
 log "3/4 nginx: sign-up host"
 cat >/etc/nginx/sites-available/hycros-signup <<EOF
