@@ -472,13 +472,17 @@ tokens.CONTACT_BLOCK =
       : config.demoUrl
         ? `<div class="notice"><b>The quickest way to reach us is a demo.</b> <a href="${escape(config.demoUrl)}" target="_blank" rel="noopener" data-demo>Pick a time</a> and we will walk you through HYCROS and answer your questions.</div>`
         : `<div class="notice"><b>Our contact address is on its way.</b> Please check back soon.</div>`
-    :`<p class="lede" style="margin-bottom:22px">Write to <a href="mailto:${escape(tokens.CONTACT_EMAIL)}"><b>${escape(tokens.CONTACT_EMAIL)}</b></a>, or fill in the form and your email app will open.</p>
-<form class="form" action="mailto:${escape(tokens.CONTACT_EMAIL)}" method="post" enctype="text/plain">
-  <label>Your name<input name="name" type="text" autocomplete="name" required></label>
-  <label>Work email<input name="email" type="email" autocomplete="email" required></label>
-  <label>Organisation<input name="organisation" type="text" autocomplete="organization"></label>
-  <label>How can we help?<textarea name="message" required></textarea></label>
+    : // The form posts to /api/contact (contact-mail.mjs), which emails it to the support address over SMTP.
+      `<p class="lede" style="margin-bottom:22px">Fill in the form and our team will contact you within 24 to 48 hours. You can also write to <a href="mailto:${escape(tokens.CONTACT_EMAIL)}"><b>${escape(tokens.CONTACT_EMAIL)}</b></a>.</p>
+<form class="form" id="form" action="/api/contact" method="post" data-contact>
+  <label>Your name<input name="name" type="text" autocomplete="name" maxlength="120" required></label>
+  <label>Work email<input name="email" type="email" autocomplete="email" maxlength="190" required></label>
+  <label>Organisation<input name="organisation" type="text" autocomplete="organization" maxlength="160"></label>
+  <label>How can we help?<textarea name="message" maxlength="8000" required></textarea></label>
+  <label class="hp" aria-hidden="true">Leave this empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+  <input name="t" type="hidden" value="">
   <button class="btn primary lg" type="submit">Send message</button>
+  <p class="form-status" role="status" aria-live="polite" hidden></p>
 </form>`;
 
 rmSync(dist, { recursive: true, force: true });
@@ -712,7 +716,10 @@ if (process.argv.includes("--serve")) {
       }
     }
   }
+  // The contact form's endpoint, as nginx forwards it in production (contact-mail.mjs reads SMTP settings from .env).
+  const { handleContact } = await import("./contact-mail.mjs");
   createServer((req, res) => {
+    if ((req.url ?? "").split("?")[0] === "/api/contact") return handleContact(req, res);
     const path = normalize(decodeURIComponent((req.url ?? "/").split("?")[0])).replace(
       /^([/\\])+/,
       "",
