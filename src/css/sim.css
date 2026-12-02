@@ -227,3 +227,8 @@
     border-bottom: 1px solid var(--border);
   }
 }
+.sim-start[hidden],
+.sim-play[hidden],
+.sim-end[hidden] {
+  display: none;
+}

@@ -29,7 +29,7 @@
 
   // [text, kind, sender initials, avatar hue]: chat and dark bubbles carry a sender, like a real team chat
   var MESSAGES = [
-    ["any update on the Acme deck??", "chat", "SM", 160], ["pls send your timesheets 🙏🙏", "dark", "HS", 180],
+    ["any update on the organisation deck??", "chat", "SM", 160], ["pls send your timesheets 🙏🙏", "dark", "HS", 180],
     ["ask Priya re: invoice!!", "sticky"], ["RE: RE: FW: website status??", "mail"], ["resourcing_FINAL_v7.xlsx", "sheet"],
     ["did Bluefin ever reply?", "chat", "JT", 300], ["is this done or not??", "dark", "VB", 260],
     ["can someone check this pls", "chat", "AK", 200], ["@channel who is testing?", "badge"], ["who's off Friday???", "sticky"],
@@ -40,8 +40,8 @@
     ["bump 👆", "dark", "SM", 160]
   ];
   var PINGS = ["any update?", "status?", "eta?", "ping 👋", "is this done?", "quick q", "following up", "bump"];
-  var WAIT = 900; // ms of chaos before it sorts itself out
-  var SORT = 1000; // ms the sorting takes
+  var WAIT = 500; // ms of chaos before it sorts itself out
+  var SORT = 650; // ms the sorting takes
   var DEPTHS = [0.72, 1, 1, 1.18]; // far, middle, middle, near
 
   var frags = [];
@@ -78,7 +78,7 @@
     el.style.zIndex = String(Math.round(z * 10));
     field.appendChild(el);
     return {
-      el: el, w: el.offsetWidth, h: el.offsetHeight, z: z, far: z < 0.8, swirl: Math.random() < 0.5 ? -1 : 1,
+      el: el, w: 0, h: 0, z: z, far: z < 0.8, swirl: Math.random() < 0.5 ? -1 : 1,
       bx: 0, by: 0, ox: 0, oy: 0, vx: 0, vy: 0, tx: 0, ty: 0,
       sp: rand(0.2, 0.5), ph: rand(0, 6.28), amp: rand(10, 30), rot: rand(-14, 14), delay: Math.random()
     };
@@ -95,8 +95,7 @@
 
   // The logo frame: the open bracket from the HYCROS mark, drawn in pixels around the screen. It is sized to the ring
   // element (the screen plus a margin), and drawn by revealing the line as the sort progresses.
-  function buildRing() {
-    var w = ringSvg.clientWidth, h = ringSvg.clientHeight;
+  function buildRing(w, h) {
     if (!w || !h) return;
     var c = Math.min(34, w * 0.12);
     ringSvg.setAttribute("viewBox", "0 0 " + w + " " + h);
@@ -113,10 +112,14 @@
     fy = frame.offsetTop;
     fw = frame.offsetWidth;
     fh = frame.offsetHeight;
-    buildRing();
+    // all the reads first, then the writes, so the browser lays the page out once
+    var rw = ringSvg.clientWidth, rh = ringSvg.clientHeight;
     frags.forEach(function (f) {
       f.w = f.el.offsetWidth;
       f.h = f.el.offsetHeight;
+    });
+    buildRing(rw, rh);
+    frags.forEach(function (f) {
       if (!f.temp) place(f);
     });
   }
@@ -141,18 +144,18 @@
   function playSteps() {
     resetSteps();
     setStep("a");
-    later(function () { side.classList.add("s1", "cur-show"); }, 250);
-    later(function () { side.classList.add("cur-go"); }, 450);
-    later(function () { side.classList.add("cur-press"); }, 1500);
+    later(function () { side.classList.add("s1", "cur-show"); }, 150);
+    later(function () { side.classList.add("cur-go"); }, 280);
+    later(function () { side.classList.add("cur-press"); }, 900);
     later(function () {
       side.classList.remove("cur-press", "cur-show");
       setStep("b");
       side.classList.add("s2");
-    }, 1750);
+    }, 1100);
     later(function () {
       setStep("c");
       side.classList.add("s3");
-    }, 3700);
+    }, 2300);
   }
   function showAllSteps() {
     resetSteps();
@@ -271,6 +274,8 @@
   function ping(x, y) {
     var f = make(PINGS[Math.floor(Math.random() * PINGS.length)], Math.random() < 0.5 ? "chat" : "dark");
     f.temp = true;
+    f.w = f.el.offsetWidth;
+    f.h = f.el.offsetHeight;
     f.born = performance.now();
     f.bx = x - f.w / 2;
     f.by = y - f.h / 2;

@@ -1,6 +1,7 @@
-/* Monday morning game (see sim.css). The visitor has 30 seconds to find where the Acme deck stands, hunting through a
+/* Monday morning game (see sim.css). The visitor has 30 seconds to find where the organisation deck stands, hunting through a
    fake chat, inbox, spreadsheets and shared drive. The trail is buried on purpose: the chat points to the tracker, the
-   tracker points to the drive, and the answer is a comment on one deck file. Win or lose, it ends on the HYCROS card.
+   tracker points to the drive, and the answer is a comment on one deck file. The game is open from the start and the
+   clock starts on the first thing opened. Win or lose, it ends on the HYCROS card.
    The whole section is hidden until this script runs, so nothing shows without JavaScript. */
 /* global document, window */
 (function () {
@@ -24,7 +25,7 @@
       ["Invoice #2041", "A Northwind invoice. Unrelated."]
     ] },
     { id: "sheets", name: "Sheets", items: [
-      ["tracker_FINAL_v7.xlsx", "Acme pitch deck | Owner: Ravi | Status: see latest in Drive. Row 12 is red and nobody knows why."],
+      ["tracker_FINAL_v7.xlsx", "Organisation pitch deck | Owner: Ravi | Status: see latest in Drive. Row 12 is red and nobody knows why."],
       ["Hours_March (DO NOT EDIT)", "A grid of timesheet hours. Nothing about the deck."],
       ["leads_old.csv", "Last updated in August."]
     ] },
@@ -64,6 +65,7 @@
       b.type = "button";
       b.addEventListener("click", function () {
         if (!running) return;
+        startClock();
         current = i;
         drawTabs();
         drawList();
@@ -83,6 +85,7 @@
   }
   function open(a, i) {
     if (!running) return;
+    startClock();
     var it = APPS[a].items[i];
     var key = a + ":" + i;
     if (!seen[key]) { seen[key] = true; opened++; }
@@ -130,6 +133,16 @@
     end.scrollIntoView({ block: "nearest", behavior: calm ? "auto" : "smooth" });
   }
 
+  // The game is open from the start; the clock waits for the first tab or item the visitor opens.
+  function startClock() {
+    if (t0) return;
+    t0 = performance.now();
+    tick();
+    clearInterval(timer);
+    timer = setInterval(tick, 100);
+    if (window.plausible) window.plausible("Sim started");
+  }
+
   function go() {
     seen = {};
     opened = 0;
@@ -138,20 +151,20 @@
     clicksEl.textContent = "0 opened";
     viewEl.textContent = "";
     viewEl.classList.remove("hit");
-    viewEl.appendChild(el("p", "sim-hint", "Open something to read it."));
+    viewEl.appendChild(el("p", "sim-hint", "Open something to read it. The clock starts when you do."));
     start.hidden = true;
     end.hidden = true;
     play.hidden = false;
     drawTabs();
     drawList();
-    t0 = performance.now();
-    tick();
+    t0 = 0;
     clearInterval(timer);
-    timer = setInterval(tick, 100);
-    if (window.plausible) window.plausible("Sim started");
+    timeEl.textContent = LIMIT.toFixed(1);
+    meter.style.transform = "scaleX(1)";
   }
 
   sec.hidden = false;
+  go();
   sec.querySelector(".sim-go").addEventListener("click", go);
   sec.querySelector(".sim-again").addEventListener("click", go);
 })();

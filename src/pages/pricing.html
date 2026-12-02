@@ -71,8 +71,7 @@
       <li>Free onboarding call</li>
     </ul>
     <p class="muted small" style="margin-top: 16px">
-      Prices exclude tax where it applies, such as GST in India and VAT in the UK. Company login and automatic account set-up are
-      described on the <a href="/security/">security page</a>.
+      Prices exclude tax where it applies, such as GST in India and VAT in the UK.
     </p>
 
     <h2 class="buy-h">How buying works</h2>
@@ -90,7 +89,6 @@
 <section class="band soft" id="compare">
   <div class="wrap">
     <h2 class="h2" style="margin-bottom: 8px">Compare plans</h2>
-    <p class="lede">Everything a plan includes, side by side.</p>
     <div class="tablewrap">
       <table class="ctable">
         <caption class="sr">HYCROS features by plan</caption>
@@ -143,23 +141,8 @@
     <details>
       <summary>What does the free trial include?</summary>
       <p>Everything in Pro, for 7 days, for your whole team. No card is asked for.</p>
-    </details><!--/if-signup--><!--if-no-signup-->
-    <details>
-      <summary>Can we see it before we buy?</summary>
-      <p>Yes. Book a demo and we will walk you through HYCROS using your kind of work.</p>
-    </details><!--/if-no-signup-->
+    </details><!--/if-signup-->
     {{OFFER_FAQ}}
-    <details>
-      <summary>How do I pay?</summary>
-      <p>
-        Inside HYCROS. Choose a plan and pay securely by card. Your invoices are kept in your
-        account.
-      </p>
-    </details>
-    <details>
-      <summary>Is yearly billing cheaper?</summary>
-      <p>Yes. {{ANNUAL_NOTE}} compared with paying month by month.</p>
-    </details>
     <details>
       <summary>How are people counted?</summary>
       <p>You pay for each person who uses HYCROS. Add and remove people whenever your team changes.</p>
@@ -171,28 +154,11 @@
         does not renew.
       </p>
     </details>
-    <!--if-signup--><details>
-      <summary>What if I do not choose a plan after the trial?</summary>
-      <p>
-        With up to 5 people you keep the basic features (Starter) free for 2 months. With more
-        people, or when those 2 months end without a plan, the workspace becomes read-only: everyone
-        can still sign in, see their work and export data, but nothing can be changed until a plan
-        is chosen. If no plan is chosen within 14 more days, the workspace is suspended. Your data
-        is kept, so you can pick a plan later and carry on where you left off.
-      </p>
-    </details><!--/if-signup-->
     <details>
       <summary>Can I take my data with me?</summary>
       <p>
         Yes. You can download your organisation's data as spreadsheet files whenever you need it,
         including people, projects, tasks, timesheets, leave and the full history of changes.
-      </p>
-    </details>
-    <details>
-      <summary>Do you help us get started?</summary>
-      <p>
-        Yes. Every new customer gets a free onboarding call to set up departments, your way of
-        working and your team. <a href="/contact/">Book it here</a>.
       </p>
     </details>
   </div>
@@ -207,7 +173,7 @@
       <p>A short demo, a free onboarding call, and cancel anytime.</p><!--/if-no-signup-->
       <div class="cta-row" style="justify-content: center">
         <a class="btn white lg" href="{{SIGNUP_URL}}" data-trial>Start free trial</a>
-        <a class="btn ghost lg" href="/contact/">Talk to us</a><!--if-signup-->{{DEMO_BTN}}<!--/if-signup-->
+        <!--if-signup-->{{DEMO_BTN}}<!--/if-signup-->
       </div>
     </div>
   </div>

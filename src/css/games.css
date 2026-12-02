@@ -1,0 +1,445 @@
+/* Three games on /try/ (games.js): Who is off on Friday?, Approval rush, Fill in last Tuesday. Same frame as the
+   Monday morning game: a card with a clock bar, the play area, and an end screen split into the result and the
+   HYCROS screen that fixes it. */
+
+.game {
+  margin-top: 32px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.g-start {
+  padding: 40px 28px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+/* clock bar */
+.g-top {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--soft);
+}
+.g-time {
+  min-width: 3.4ch;
+  font: 800 34px/1 var(--display);
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.g-meter {
+  flex: 1;
+  height: 10px;
+  border-radius: 99px;
+  background: var(--border);
+  overflow: hidden;
+}
+.g-meter i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: var(--accent);
+  transform-origin: left;
+}
+.hurry .g-meter i {
+  background: var(--bad);
+}
+.hurry .g-time {
+  color: var(--bad);
+}
+.g-info {
+  font: 600 13px var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* end screen */
+.g-end {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.g-end[hidden] {
+  display: none;
+}
+.g-result {
+  display: grid;
+  gap: 10px;
+  align-content: center;
+  padding: 32px 28px;
+  background: var(--soft);
+  border-right: 1px solid var(--border);
+}
+.g-head {
+  font-size: clamp(24px, 2.6vw, 30px);
+}
+.g-sub {
+  margin: 0;
+  color: var(--muted);
+}
+.g-end.won .g-kick {
+  color: var(--ok);
+}
+.g-end:not(.won) .g-kick {
+  color: var(--bad);
+}
+.g-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.g-list:empty {
+  display: none;
+}
+.g-list b {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  margin-right: 4px;
+  border-radius: 50%;
+  font-size: 11px;
+  color: #fff;
+  background: var(--ok);
+}
+.g-list li.no b {
+  background: var(--bad);
+}
+.g-hy {
+  display: grid;
+  gap: 14px;
+  align-content: center;
+  padding: 28px;
+}
+.g-hy .scene {
+  max-width: 460px;
+}
+.g-cap {
+  margin: 0;
+  color: var(--muted);
+  font-size: 15px;
+}
+
+/* ---------- Who is off on Friday? ---------- */
+.lv {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+}
+.lv-chat {
+  height: 360px;
+  overflow-y: auto;
+  padding: 12px 16px 18px;
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  background: color-mix(in srgb, #0e7c86 6%, var(--surface));
+  border-right: 1px solid var(--border);
+  scroll-behavior: smooth;
+}
+.lv-chat:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+.lv-title {
+  position: sticky;
+  top: -12px;
+  margin: -12px -16px 4px;
+  padding: 10px 16px;
+  font-weight: 700;
+  font-size: 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  z-index: 1;
+}
+.lv-msg {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.lv-av {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  background: hsl(var(--a) 62% 38%);
+}
+.lv-bubble {
+  display: grid;
+  gap: 2px;
+  max-width: 85%;
+  padding: 7px 11px;
+  border-radius: 4px 14px 14px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 14px;
+}
+.lv-bubble b {
+  font-size: 12.5px;
+}
+.lv-bubble small {
+  font-weight: 400;
+  color: var(--muted);
+  margin-left: 4px;
+}
+.lv-side {
+  display: grid;
+  gap: 16px;
+  align-content: start;
+  padding: 22px;
+}
+.lv-q {
+  font: 700 19px var(--display);
+}
+.lv-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.lv-chip {
+  padding: 9px 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border2);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lv-chip:hover {
+  border-color: var(--accent);
+}
+.lv-chip[aria-pressed="true"] {
+  border-color: var(--bad);
+  background: color-mix(in srgb, var(--bad) 10%, var(--surface));
+  color: var(--bad);
+}
+.lv-chip[aria-pressed="true"]::before {
+  content: "✕ ";
+}
+.lv-side .btn {
+  justify-self: start;
+}
+
+/* ---------- Approval rush ---------- */
+.rq-area {
+  position: relative;
+  height: 380px;
+  overflow: hidden;
+  background:
+    radial-gradient(var(--border) 1px, transparent 1.5px) 0 0 / 18px 18px,
+    var(--soft);
+  transition: background-color 0.3s;
+}
+.rq-area.full {
+  background:
+    radial-gradient(color-mix(in srgb, var(--bad) 30%, transparent) 1px, transparent 1.5px) 0 0 / 18px 18px,
+    color-mix(in srgb, var(--bad) 7%, var(--soft));
+}
+.rq {
+  position: absolute;
+  width: min(250px, 60%);
+  display: grid;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 10px 24px -12px rgba(20, 22, 58, 0.35);
+  transform: rotate(var(--r));
+  animation: rq-in 0.3s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.rq b {
+  font-size: 14px;
+}
+.rq span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.rq-ok {
+  justify-self: start;
+  margin-top: 4px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #18794e;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.rq-ok:hover {
+  filter: brightness(1.1);
+}
+.rq.gone {
+  animation: rq-out 0.25s ease-in forwards;
+}
+@keyframes rq-in {
+  from {
+    opacity: 0;
+    transform: rotate(var(--r)) scale(0.6);
+  }
+}
+@keyframes rq-out {
+  to {
+    opacity: 0;
+    transform: rotate(var(--r)) translateY(-20px) scale(0.85);
+  }
+}
+
+/* ---------- Fill in last Tuesday ---------- */
+.rc-watch,
+.rc-form {
+  padding: 28px;
+  display: grid;
+  gap: 14px;
+}
+.rc-label {
+  font: 700 19px var(--display);
+}
+.rc-clock {
+  font: 800 34px/1 var(--display);
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+}
+.rc-strip {
+  position: relative;
+  height: 64px;
+  border-radius: 12px;
+  background: var(--soft);
+  overflow: hidden;
+}
+.rc-blk {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 4px;
+  overflow: hidden;
+  border-right: 2px solid var(--surface);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.2;
+  color: #fff;
+  background: hsl(var(--t) 62% 46%);
+}
+.rc-blk.lunch {
+  color: var(--muted);
+  background: repeating-linear-gradient(135deg, var(--soft) 0 6px, var(--border) 6px 12px);
+}
+.rc-cover {
+  /* hides the part of the day that has not happened yet */
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  left: 0;
+  background: var(--soft);
+  border-left: 3px solid var(--accent);
+}
+.rc-axis {
+  display: flex;
+  justify-content: space-between;
+  font: 600 12px var(--mono);
+  color: var(--muted);
+}
+.rc-form .muted {
+  margin: -8px 0 0;
+}
+.rc-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 40px 64px 40px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border-top: 1px solid var(--border);
+}
+.rc-name {
+  font-weight: 600;
+}
+.rc-name::before {
+  content: "";
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+  border-radius: 3px;
+  background: hsl(var(--t) 62% 46%);
+}
+.rc-step {
+  height: 36px;
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: 700 18px var(--font);
+  cursor: pointer;
+}
+.rc-step:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.rc-val {
+  text-align: center;
+  font: 700 15px var(--mono);
+}
+.rc-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.rc-total {
+  font: 700 15px var(--mono);
+}
+
+@media (max-width: 760px) {
+  .g-end,
+  .lv {
+    grid-template-columns: 1fr;
+  }
+  .g-result {
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .lv-chat {
+    height: 300px;
+    border-right: 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .rq {
+    width: 70%;
+  }
+  .rc-blk {
+    font-size: 10px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rq,
+  .rq.gone {
+    animation: none;
+  }
+}
+.g-start[hidden],
+.g-play[hidden] {
+  display: none;
+}

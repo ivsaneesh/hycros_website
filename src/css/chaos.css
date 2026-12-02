@@ -221,8 +221,8 @@
   pointer-events: none;
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.4));
   transition:
-    left 0.9s cubic-bezier(0.5, 0, 0.2, 1),
-    top 0.9s cubic-bezier(0.5, 0, 0.2, 1),
+    left 0.55s cubic-bezier(0.5, 0, 0.2, 1),
+    top 0.55s cubic-bezier(0.5, 0, 0.2, 1),
     opacity 0.3s,
     transform 0.15s;
 }

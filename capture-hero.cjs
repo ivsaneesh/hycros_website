@@ -23,7 +23,7 @@ const { chromium } = require(
 const fs = require("node:fs");
 
 const BASE = process.env.SHOTS_BASE ?? "http://localhost:5180";
-const EMAIL = process.env.SHOTS_EMAIL ?? "asha@acme-demo.test";
+const EMAIL = process.env.SHOTS_EMAIL ?? "asha@demo.test";
 const PASSWORD = process.env.SHOTS_PASSWORD ?? "Demo-Pass-2026-Screens!";
 const OUT = path.join(__dirname, "src", "public", "shots");
 fs.mkdirSync(OUT, { recursive: true });

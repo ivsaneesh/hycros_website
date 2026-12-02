@@ -5,15 +5,17 @@
     <h1>Everything your team does, in one workspace.</h1>
     <p class="lede">
       Plan the work, keep an eye on progress and look after your people, without juggling separate
-      tools. Start with what you need, and switch on more as you grow.
+      tools. Tap <b>I need this</b> on everything your team would use, and see what it costs.
     </p>
   </div>
 </section>
 
-<section class="band">
+<section class="band fs-band">
   <div class="wrap">
     {{FEATURES}}
-    <div style="margin-top: 56px">
+    <!-- features.js copies this price into the "My HYCROS" stack, after site.js has picked the visitor's currency. -->
+    <span id="fs-price" hidden>{{PRICE_STARTER}}</span>
+    <div class="fs-end">
       <a class="btn primary lg" href="{{SIGNUP_URL}}" data-trial>Try it free for 7 days</a>
     </div>
   </div>

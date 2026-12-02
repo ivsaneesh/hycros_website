@@ -409,39 +409,31 @@ p {
     padding-bottom: 110px;
   }
 }
+/* Inner pages open with a short title, not a second hero: the big indigo hero belongs to the home page only. */
 .pagehead {
-  background: var(--hero);
-  color: var(--hero-ink);
-  padding-block: 64px 56px;
-  position: relative;
-  overflow: hidden;
-}
-.pagehead::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background-image:
-    linear-gradient(var(--hero-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--hero-line) 1px, transparent 1px);
-  background-size: 56px 56px;
-  -webkit-mask-image: linear-gradient(180deg, #000, transparent 90%);
-  mask-image: linear-gradient(180deg, #000, transparent 90%);
-  opacity: 0.45;
+  padding-block: 40px 4px;
 }
 .pagehead .wrap {
-  position: relative;
   display: grid;
-  gap: 16px;
+  gap: 8px;
 }
 .pagehead h1 {
-  font-size: clamp(36px, 5vw, 64px);
-  max-width: 20ch;
+  font-size: clamp(30px, 3.6vw, 44px);
+  max-width: 24ch;
 }
 .pagehead .lede {
-  color: var(--hero-mute);
+  max-width: 62ch;
+  font-size: 17px;
 }
+/* The nav already says which page this is. */
 .pagehead .eyebrow {
-  color: var(--hero-mute);
+  display: none;
+}
+.pagehead + .band {
+  padding-top: 32px;
+}
+.pagehead + .band.soft {
+  margin-top: 32px;
 }
 
 /* screenshot frames */
@@ -552,9 +544,9 @@ figure.shot img {
 }
 .tour {
   display: grid;
-  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 44px;
-  align-items: start;
+  align-items: center;
   margin-top: 30px;
 }
 .tour .txt {
@@ -603,31 +595,60 @@ figure.shot img {
 .g3 {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
 }
+/* Cards look like the product's: flat, a 1px border, 12px corners, no shadow. The icon sits in a tile tinted like the
+   app's sidebar items, in a colour (--h) taken from the product's chart series by the card's place in the grid. */
 .card {
+  --h: 238;
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 24px;
+  border-radius: 12px;
+  padding: 22px;
   display: grid;
   gap: 10px;
   align-content: start;
+  transition: border-color 0.2s;
+}
+.grid > .card:nth-child(5n + 2) {
+  --h: 210;
+}
+.grid > .card:nth-child(5n + 3) {
+  --h: 184;
+}
+.grid > .card:nth-child(5n + 4) {
+  --h: 271;
+}
+.grid > .card:nth-child(5n + 5) {
+  --h: 326;
+}
+.card:hover {
+  border-color: hsl(var(--h) 60% 60% / 0.6);
 }
 .card h3 {
-  font-size: 21px;
+  font-size: 20px;
 }
 .card p {
   color: var(--muted);
   font-size: 15px;
 }
 .card .ico {
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
-  background: var(--accent-soft);
-  color: var(--accent);
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
-  font: 700 16px var(--mono);
+  font-size: 19px;
+  line-height: 1;
+  color: hsl(var(--h) 62% 42%);
+  background: hsl(var(--h) 80% 95%);
+}
+.card .ico .bi {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  .card .ico {
+    color: hsl(var(--h) 70% 76%);
+    background: hsl(var(--h) 30% 20%);
+  }
 }
 .chips {
   display: flex;
@@ -674,6 +695,7 @@ figure.shot img {
   color: color-mix(in srgb, var(--bg) 70%, transparent);
 }
 .reportband .card .ico {
+  box-shadow: none;
   background: color-mix(in srgb, var(--bg) 14%, transparent);
   color: var(--bg);
 }
@@ -704,6 +726,8 @@ figure.shot img {
   position: relative;
   display: grid;
   gap: 10px;
+  /* rows keep their own height, so every step's title lines up however long its text is */
+  align-content: start;
   justify-items: center;
   text-align: center;
   padding: 0 6px;
@@ -758,6 +782,113 @@ figure.shot img {
   }
 }
 
+/* Getting started: four step cards in the product's card style, joined by a line; the last one, the team at work,
+   is filled in. */
+.steps {
+  list-style: none;
+  margin: 40px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  position: relative;
+}
+.steps::before {
+  /* the line that joins the steps, behind the icon tiles */
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 43px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--border2), hsl(150 55% 45% / 0.6));
+}
+.step {
+  position: relative;
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 22px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.step-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+.step .ico {
+  position: relative;
+  z-index: 1;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  font-size: 19px;
+  color: hsl(var(--h) 62% 42%);
+  background: hsl(var(--h) 80% 95%);
+  box-shadow: 0 0 0 6px var(--surface);
+}
+.step-n {
+  font: 600 12px var(--mono);
+  color: var(--muted);
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--soft);
+}
+.step b {
+  font: 700 19px var(--display);
+  letter-spacing: -0.01em;
+}
+.step > span:last-child {
+  color: var(--muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.step.go {
+  border-color: hsl(150 50% 45% / 0.55);
+  background: color-mix(in srgb, #18794e 7%, var(--surface));
+}
+.step.go .ico {
+  color: #fff;
+  background: #18794e;
+  box-shadow: 0 0 0 6px var(--bg);
+}
+.step.go .step-n {
+  color: #18794e;
+  background: #ecf8f0;
+}
+@media (prefers-color-scheme: dark) {
+  .step .ico {
+    color: hsl(var(--h) 70% 76%);
+    background: hsl(var(--h) 30% 20%);
+  }
+  .step.go .ico {
+    color: #0f1117;
+    background: #6fcf9f;
+  }
+  .step.go .step-n {
+    color: #6fcf9f;
+    background: hsl(150 40% 18%);
+  }
+}
+@media (max-width: 900px) {
+  .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .steps::before {
+    display: none;
+  }
+}
+@media (max-width: 520px) {
+  .steps {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* security panel */
 .secpanel {
   border: 1px solid var(--border);
@@ -781,7 +912,7 @@ figure.shot img {
 }
 .secpanel .row {
   display: grid;
-  grid-template-columns: 110px minmax(0, 1fr) auto;
+  grid-template-columns: 110px minmax(0, 1fr);
   gap: 4px 16px;
   align-items: center;
   padding: 15px 20px;
@@ -797,10 +928,14 @@ figure.shot img {
 .secpanel dd {
   margin: 0;
   font-size: 15px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
 }
 @media (max-width: 520px) {
   .secpanel .row {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr);
   }
   .secpanel dt {
     grid-column: 1 / -1;
@@ -1206,7 +1341,7 @@ mark.todo {
 }
 .statrow {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin: 0;
 }
@@ -1713,5 +1848,16 @@ a.try-card:hover {
 @media (max-width: 640px) {
   .proof-more {
     margin-left: 0;
+  }
+}
+
+/* On the contact page, the header button and the phone bar would only link back to the page itself. */
+body[data-page="/contact/"] .nav .right a.btn[href*="/contact/"],
+body[data-page="/contact/"] .sticky:has(a[href*="/contact/"]) {
+  display: none;
+}
+@media (max-width: 760px) {
+  body[data-page="/contact/"]:has(.sticky a[href*="/contact/"]) {
+    padding-bottom: 0;
   }
 }

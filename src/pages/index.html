@@ -25,7 +25,7 @@
           <span></span><span></span><span></span><em>{{APP_HOST}} / member-tasks</em>
         </div>
         <figure class="shot hero-steps">
-          <img class="hs hs-a" src="/shots/hero-start.webp" alt="My Tasks in HYCROS: every task has a one-click button that starts its timer" width="1440" height="900" fetchpriority="low" />
+          <img class="hs hs-a" src="/shots/hero-start.webp" alt="My Tasks in HYCROS: every task has a one-click button that starts its timer" width="1440" height="900" fetchpriority="high" />
           <img class="hs hs-b" src="/shots/hero-running.webp" alt="" width="1440" height="900" fetchpriority="low" />
           <img class="hs hs-c" src="/shots/team.webp" alt="Team assigned tasks in HYCROS: every employee&#39;s active tasks on one board, with Team live status for managers" width="1440" height="900" fetchpriority="high" />
           <span class="hs-spot" aria-hidden="true"></span>
@@ -59,7 +59,6 @@
     <dl class="statrow">
       <div><dt>{{FEATURE_COUNT}}</dt><dd>features in one subscription</dd></div>
       <div><dt>{{FEATURE_GROUPS}}</dt><dd>areas to switch on as you grow</dd></div>
-      <!--if-signup--><div><dt>7 days</dt><dd>free trial, no card asked for</dd></div><!--/if-signup--><!--if-no-signup--><div><dt>Free</dt><dd>onboarding call for every new customer</dd></div><!--/if-no-signup-->
       <div><dt>3</dt><dd>ways to work: web, Windows and Android</dd></div>
     </dl>
   </div>
@@ -92,21 +91,7 @@
           <li>Deadlines move only with a reason and your approval</li>
         </ul>
       </div>
-      <div class="frame">
-        <div class="bar">
-          <span></span><span></span><span></span><em>{{APP_HOST}} / my-tasks</em>
-        </div>
-        <figure class="shot" data-screen="tasks">
-          <img
-            src="/shots/tasks.webp"
-            data-name="My Tasks"
-            alt="My Tasks list with each task's stage, due date and progress"
-            width="1440"
-            height="900"
-            loading="lazy"
-          />
-        </figure>
-      </div>
+      <div class="scene" data-scene="board" style="--h: 238"></div>
     </div>
 
     <div class="tour" data-panel="Boards">
@@ -122,21 +107,7 @@
           <li>People see only the work they are meant to see</li>
         </ul>
       </div>
-      <div class="frame">
-        <div class="bar">
-          <span></span><span></span><span></span><em>{{APP_HOST}} / boards</em>
-        </div>
-        <figure class="shot" data-screen="boards">
-          <img
-            src="/shots/boards.webp"
-            data-name="Board"
-            alt="A project board with To do, In progress, In review and Done columns"
-            width="1440"
-            height="900"
-            loading="lazy"
-          />
-        </figure>
-      </div>
+      <div class="scene" data-scene="task" style="--h: 160"></div>
     </div>
 
     <div class="tour" data-panel="Leads">
@@ -152,21 +123,7 @@
           <li>Only the people you choose can see sales</li>
         </ul>
       </div>
-      <div class="frame">
-        <div class="bar">
-          <span></span><span></span><span></span><em>{{APP_HOST}} / leads</em>
-        </div>
-        <figure class="shot" data-screen="leads">
-          <img
-            src="/shots/leads.webp"
-            data-name="Leads"
-            alt="Lead Management list with status and response time taken"
-            width="1440"
-            height="900"
-            loading="lazy"
-          />
-        </figure>
-      </div>
+      <div class="scene" data-scene="pipeline" style="--h: 8"></div>
     </div>
 
     <div class="tour" data-panel="Time">
@@ -182,21 +139,7 @@
           <li>Timesheets approved in one place</li>
         </ul>
       </div>
-      <div class="frame">
-        <div class="bar">
-          <span></span><span></span><span></span><em>{{APP_HOST}} / timesheets</em>
-        </div>
-        <figure class="shot" data-screen="timesheet">
-          <img
-            src="/shots/timesheet.webp"
-            data-name="Timesheets"
-            alt="The team timesheet calendar showing who logged time each day"
-            width="1440"
-            height="900"
-            loading="lazy"
-          />
-        </figure>
-      </div>
+      <div class="scene" data-scene="timer" style="--h: 198"></div>
     </div>
 
     <div class="tour" data-panel="People">
@@ -212,21 +155,7 @@
           <li>A short weekly update from every person</li>
         </ul>
       </div>
-      <div class="frame">
-        <div class="bar">
-          <span></span><span></span><span></span><em>{{APP_HOST}} / team-calendar</em>
-        </div>
-        <figure class="shot" data-screen="people">
-          <img
-            src="/shots/people.webp"
-            data-name="Team calendar"
-            alt="The team calendar with tasks, leave, work from home and holidays"
-            width="1440"
-            height="900"
-            loading="lazy"
-          />
-        </figure>
-      </div>
+      <div class="scene" data-scene="calendar" style="--h: 42"></div>
     </div>
   </div>
 </section>
@@ -273,7 +202,7 @@
   <div class="wrap">
     <div class="split2" style="align-items: center">
       <div class="stack">
-        <span class="eyebrow">Try it</span>
+        <span class="eyebrow">What we solve</span>
         <h2 class="h2" style="max-width: 16ch">Feel what chasing status costs.</h2>
         <p class="lede">
           Four short demos: ask a team for an update, clear the clutter, beat a Monday morning and
@@ -282,10 +211,10 @@
         <p style="margin-top: 6px"><a class="btn primary lg" href="/try/">Try the demos</a></p>
       </div>
       <div class="grid try-grid" style="margin-top: 0">
-        <a class="card try-card" href="/try/#ask"><span class="eyebrow">01</span><h3>Ask for an update</h3><p>How long does an answer take?</p></a>
-        <a class="card try-card" href="/try/#clutter"><span class="eyebrow">02</span><h3>Clear the clutter</h3><p>Drag away the spreadsheets.</p></a>
-        <a class="card try-card" href="/try/#sim"><span class="eyebrow">03</span><h3>Monday, 9:04am</h3><p>Find one answer in 30 seconds.</p></a>
-        <a class="card try-card" href="/try/#cost"><span class="eyebrow">04</span><h3>The cost</h3><p>What your team's chasing adds up to.</p></a>
+        <a class="card try-card" href="/try/#ask"><span class="ico" aria-hidden="true"><i class="bi bi-chat-square-text"></i></span><h3>Ask for an update</h3><p>How long does an answer take?</p></a>
+        <a class="card try-card" href="/try/#clutter"><span class="ico" aria-hidden="true"><i class="bi bi-stars"></i></span><h3>Clear the clutter</h3><p>Drag away the spreadsheets.</p></a>
+        <a class="card try-card" href="/try/#sim"><span class="ico" aria-hidden="true"><i class="bi bi-alarm"></i></span><h3>Monday, 9:04am</h3><p>Find one answer in 30 seconds.</p></a>
+        <a class="card try-card" href="/try/#cost"><span class="ico" aria-hidden="true"><i class="bi bi-cash-coin"></i></span><h3>The cost</h3><p>What your team's chasing adds up to.</p></a>
       </div>
     </div>
   </div>
@@ -304,41 +233,24 @@
           <a class="btn white lg" href="{{SIGNUP_URL}}" data-trial>See your own numbers</a>
         </div>
       </div>
-      <div class="frame">
-        <div class="bar">
-          <span></span><span></span><span></span><em>{{APP_HOST}} / reports</em>
-        </div>
-        <figure class="shot" data-screen="reports">
-          <img
-            src="/shots/reports.webp"
-            data-name="Reports"
-            alt="The Resource allocation report: who is working on what, with one person above 100 percent"
-            width="1440"
-            height="900"
-            loading="lazy"
-          />
-        </figure>
-      </div>
+      <div class="scene" data-scene="chart" style="--h: 280"></div>
     </div>
     <div class="grid g3">
       <div class="card">
-        <div class="ico" aria-hidden="true">%</div>
-        <h3>Who is overloaded</h3>
+        <span class="ico" aria-hidden="true"><i class="bi bi-fire"></i></span><h3>Who is overloaded</h3>
         <p>
           See how much of each person's month is already booked. Anyone above 100% shows up before
           deadlines slip, not after.
         </p>
       </div>
       <div class="card">
-        <div class="ico" aria-hidden="true">±</div>
-        <h3>Plans against reality</h3>
+        <span class="ico" aria-hidden="true"><i class="bi bi-hourglass-split"></i></span><h3>Plans against reality</h3>
         <p>
           See which work takes longer than planned, and the reason every deadline moved.
         </p>
       </div>
       <div class="card">
-        <div class="ico" aria-hidden="true">→</div>
-        <h3>Delivery you can count on</h3>
+        <span class="ico" aria-hidden="true"><i class="bi bi-bullseye"></i></span><h3>Delivery you can count on</h3>
         <p>How much the team finishes each week, how long work takes, and how often it lands on time.</p>
       </div>
     </div>
@@ -358,8 +270,8 @@
     </p>
     <div class="grid g3">
       <div class="card role">
-        <span class="eyebrow">Owners and managers</span>
-        <h3>Know where the money and hours go</h3>
+        <span class="ico" aria-hidden="true"><i class="bi bi-briefcase"></i></span>
+        <span class="eyebrow">Owners and managers</span><h3>Know where the money and hours go</h3>
         <ul class="ticks">
           <li>Who is overloaded, and who has room</li>
           <li>Budgets, billing and profit</li>
@@ -368,8 +280,8 @@
         </ul>
       </div>
       <div class="card role">
-        <span class="eyebrow">Team leads</span>
-        <h3>Keep work moving without chasing</h3>
+        <span class="ico" aria-hidden="true"><i class="bi bi-signpost-split"></i></span>
+        <span class="eyebrow">Team leads</span><h3>Keep work moving without chasing</h3>
         <ul class="ticks">
           <li>Every approval in one list</li>
           <li>Boards that show progress at a glance</li>
@@ -378,8 +290,8 @@
         </ul>
       </div>
       <div class="card role">
-        <span class="eyebrow">Everyone else</span>
-        <h3>Know what to do next</h3>
+        <span class="ico" aria-hidden="true"><i class="bi bi-person-check"></i></span>
+        <span class="eyebrow">Everyone else</span><h3>Know what to do next</h3>
         <ul class="ticks">
           <li>My Tasks, sorted by what is due</li>
           <li>One-click timers, no timesheet typing</li>
@@ -447,25 +359,25 @@
     <p class="lede">
       We set HYCROS up with you, so your team starts on a workspace that already fits how you work.
     </p>
-    <div class="days" style="--steps: 4; --steps-edge: 12.5%">
-      <div class="day">
-        <div class="n">1</div>
+    <ol class="steps">
+      <li class="step" style="--h: 238">
+        <span class="step-top"><span class="ico" aria-hidden="true"><i class="bi bi-camera-video"></i></span><span class="step-n">Step 1</span></span>
         <b>Demo</b><span>See HYCROS with your kind of work.</span>
-      </div>
-      <div class="day">
-        <div class="n">2</div>
+      </li>
+      <li class="step" style="--h: 210">
+        <span class="step-top"><span class="ico" aria-hidden="true"><i class="bi bi-tags"></i></span><span class="step-n">Step 2</span></span>
         <b>Plan</b><span>Pick Starter, Pro or Enterprise.</span>
-      </div>
-      <div class="day">
-        <div class="n">3</div>
+      </li>
+      <li class="step" style="--h: 184">
+        <span class="step-top"><span class="ico" aria-hidden="true"><i class="bi bi-toggles"></i></span><span class="step-n">Step 3</span></span>
         <b>Set up</b><span>Departments, checklists and people, on a free onboarding call.</span>
-      </div>
-      <div class="day end">
-        <div class="n">4</div>
+      </li>
+      <li class="step go" style="--h: 150">
+        <span class="step-top"><span class="ico" aria-hidden="true"><i class="bi bi-rocket-takeoff"></i></span><span class="step-n">Week 1</span></span>
         <b>Go</b><span>Your team works in HYCROS from the first week.</span>
-      </div>
-    </div>
-    <div style="margin-top: 40px">
+      </li>
+    </ol>
+    <div class="cta-row" style="margin-top: 32px">
       <a class="btn primary lg" href="{{SIGNUP_URL}}" data-trial>Book a demo</a>
     </div>
   </div>
@@ -491,33 +403,27 @@
         <dl>
           <div class="row">
             <dt>Login</dt>
-            <dd>The Microsoft or Google account people already use, or your company's own login</dd>
-            <span class="pill ok">On</span>
+            <dd><span>The Microsoft or Google account people already use, or your company's own login</span><span class="pill ok">On</span></dd>
           </div>
           <div class="row">
             <dt>Joiners, leavers</dt>
-            <dd>Accounts created and switched off automatically from your company directory</dd>
-            <span class="pill ok">On</span>
+            <dd><span>Accounts created and switched off automatically from your company directory</span><span class="pill ok">On</span></dd>
           </div>
           <div class="row">
             <dt>Access</dt>
-            <dd>Each person sees only what their role and team allow</dd>
-            <span class="pill">Built in</span>
+            <dd><span>Each person sees only what their role and team allow</span><span class="pill">Built in</span></dd>
           </div>
           <div class="row">
             <dt>Idle screens</dt>
-            <dd>Unattended screens sign out after the time you set</dd>
-            <span class="pill ok">On</span>
+            <dd><span>Unattended screens sign out after the time you set</span><span class="pill ok">On</span></dd>
           </div>
           <div class="row">
             <dt>History</dt>
-            <dd>A full record of every change on every project and task</dd>
-            <span class="pill">Built in</span>
+            <dd><span>A full record of every change on every project and task</span><span class="pill">Built in</span></dd>
           </div>
           <div class="row">
             <dt>Your data</dt>
-            <dd>Download all of it as spreadsheet files, whenever you want</dd>
-            <span class="pill">Built in</span>
+            <dd><span>Download all of it as spreadsheet files, whenever you want</span><span class="pill">Built in</span></dd>
           </div>
         </dl>
       </div>
@@ -589,13 +495,7 @@
 <section class="band" id="faq">
   <div class="wrap" style="max-width: 800px">
     <h2 class="h2" style="margin-bottom: 18px">Questions</h2>
-    <!--if-no-signup--><details>
-      <summary>How do we get started?</summary>
-      <p>
-        Book a demo. We walk you through HYCROS using your kind of work, help you choose a plan, and
-        set up your workspace with you on a free onboarding call.
-      </p>
-    </details><!--/if-no-signup--><!--if-signup-->
+    <!--if-signup-->
     <details>
       <summary>Do I need a card to start?</summary>
       <p>No. Sign up with your work email, confirm it and your workspace is ready.</p>
@@ -608,15 +508,6 @@
       </p>
     </details>
     {{OFFER_FAQ}}
-    <details>
-      <summary>What happens if I do not choose a plan?</summary>
-      <p>
-        After 7 days, teams of up to 5 people keep the basic features free for 2 months. With more
-        people, or when the free 2 months end, the workspace becomes read-only: everyone can still
-        sign in, see their work and export data, and your admin can choose a plan to carry on. If no
-        plan is chosen within 14 more days, the workspace is suspended. Your data is kept.
-      </p>
-    </details>
     <!--/if-signup-->
     <details>
       <summary>Can I cancel?</summary>
@@ -627,44 +518,10 @@
       </p>
     </details>
     <details>
-      <summary>Is yearly billing cheaper?</summary>
-      <p>Yes. {{ANNUAL_NOTE}} compared with paying month by month.</p>
-    </details>
-    <details>
-      <summary>Will someone help us set it up?</summary>
-      <p>
-        Yes. Every new customer gets a free onboarding call to set up departments, your way of
-        working and your team. <a href="/contact/">Book it here</a>.
-      </p>
-    </details>
-    <details>
-      <summary>Who can see our data?</summary>
-      <p>
-        Only the people you invite, and each person sees only what their role allows. Sales,
-        clients and billing are visible only to the people you give access to.
-      </p>
-    </details>
-    <details>
-      <summary>How do people log in?</summary>
-      <p>
-        With a password, with the Microsoft or Google account they already use, or with your
-        company's own login system. If your IT team manages accounts centrally, people can also be
-        added and removed automatically.
-      </p>
-    </details>
-    <details>
       <summary>Do my team need to be technical?</summary>
       <p>
         No. HYCROS is built for everyone in the organisation, not just IT. Most people learn it in
         an afternoon, and the free onboarding call gets you set up.
-      </p>
-    </details>
-    <details>
-      <summary>Why not just use one tool per job?</summary>
-      <p>
-        You can. But then tasks, hours, sales and leave live in different places, you pay for each,
-        and nobody can see the whole picture. HYCROS keeps it all in one place and switches on only
-        the parts you use.
       </p>
     </details>
   </div>
@@ -679,7 +536,7 @@
       <p>A short walk-through with our team, and a free onboarding call when you start.</p><!--/if-no-signup-->
       <div class="cta-row" style="justify-content: center">
         <a class="btn white lg" href="{{SIGNUP_URL}}" data-trial>Start free trial</a>
-        <!--if-signup--><a class="btn ghost lg" href="/contact/">Book a free onboarding call</a>{{DEMO_BTN}}<!--/if-signup--><!--if-no-signup--><a class="btn ghost lg" href="#pricing">See plans</a><!--/if-no-signup-->
+        <!--if-signup--><a class="btn ghost lg" href="/contact/">Book a free onboarding call</a>{{DEMO_BTN}}<!--/if-signup-->
       </div>
     </div>
   </div>
