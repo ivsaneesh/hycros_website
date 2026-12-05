@@ -447,14 +447,14 @@ function biIcons(html) {
 }
 const read = (path) => readFileSync(join(src, path), "utf8");
 
-// Smaller copies of the screenshots (name-720.webp, name-1080.webp, made by resize-shots.cjs): every <img> of a
+// Smaller copies of the screenshots (name-540.webp, name-720.webp, name-1080.webp, made by resize-shots.cjs): every <img> of a
 // screenshot gets a srcset of the copies that exist, so a phone or a normal screen downloads the size it shows. The
 // default sizes fit a screenshot in a half-width column; an img that sets its own sizes keeps it.
 const SHOT_SIZES = "(max-width: 940px) calc(100vw - 32px), 680px";
 const shotBase = (process.env.BASE || "").replace(/\/$/, "");
 const srcsets = (text) =>
   text.replace(/<img\b(?![^>]*\ssrcset=)([^>]*?)\ssrc="\/shots\/([\w-]+)\.webp"([^>]*)>/g, (m, before, name, after) => {
-    const copies = [720, 1080].filter((w) => existsSync(join(src, "public", "shots", `${name}-${w}.webp`)));
+    const copies = [540, 720, 1080].filter((w) => existsSync(join(src, "public", "shots", `${name}-${w}.webp`)));
     if (!copies.length) return m;
     const set = [...copies.map((w) => `${shotBase}/shots/${name}-${w}.webp ${w}w`), `${shotBase}/shots/${name}.webp 1440w`].join(", ");
     const sizes = /\ssizes=/.test(before + after) ? "" : ` sizes="${SHOT_SIZES}"`;
