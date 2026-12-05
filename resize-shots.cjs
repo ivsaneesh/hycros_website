@@ -3,7 +3,7 @@
 //
 //   HYCROS_REPO=<path to the hycros product checkout> node resize-shots.cjs
 //
-// For each name.webp it writes name-720.webp and name-1080.webp next to it. The build (build.mjs) then gives every
+// For each name.webp it writes name-540.webp, name-720.webp and name-1080.webp next to it. The build (build.mjs) then gives every
 // <img src="/shots/name.webp"> a srcset listing the copies it finds. It uses playwright-core (from the product checkout,
 // as the capture scripts do) and the Chrome or Edge installed on this machine to scale and re-encode the pictures.
 const path = require("node:path");
@@ -20,7 +20,7 @@ const { chromium } = require(
 );
 
 const DIR = path.join(__dirname, "src", "public", "shots");
-const WIDTHS = [720, 1080];
+const WIDTHS = [540, 720, 1080];
 const QUALITY = 0.82;
 
 (async () => {

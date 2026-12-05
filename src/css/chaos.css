@@ -177,6 +177,11 @@
 .chaos.is-live .chaos-side[data-step="c"] .hs-c {
   opacity: 1;
 }
+/* the first screen is there from the first frame (no fade-in), so the page never shows an empty screen while it starts */
+.chaos.is-live .chaos-side[data-step="0"] .hs-a,
+.chaos.is-live .chaos-side[data-step="0"] .hs-c {
+  transition: none;
+}
 /* only the Start button stays bright: everything else in the screen dims around it */
 .hs-spot,
 .hs-cursor {
